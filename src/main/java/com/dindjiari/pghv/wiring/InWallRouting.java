@@ -78,9 +78,9 @@ public final class InWallRouting {
             }
             for (Direction d : Direction.values()) {
                 BlockPos q = n.pos().relative(d);
-                if (!q.equals(to) && !isWall(level, q))
+                if (!level.isLoaded(q)) // first: isWall would load the chunk
                     continue;
-                if (!level.isLoaded(q))
+                if (!q.equals(to) && !isWall(level, q))
                     continue;
                 int g = n.g() + 1;
                 if (g < cost.getOrDefault(q, Integer.MAX_VALUE)) {

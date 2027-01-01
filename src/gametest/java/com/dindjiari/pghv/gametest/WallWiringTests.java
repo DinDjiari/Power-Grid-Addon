@@ -33,6 +33,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -428,5 +430,75 @@ public class WallWiringTests {
     @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 120)
     public static void cableReconnectsAfterCircuitRebuild(GameTestHelper helper) {
         targetChange(helper, () -> ((ElectricBlockEntity) helper.getBlockEntity(FIXTURE)).getElectricBehaviour().rebuildCircuit(true));
+    }
+
+    /** The auto route packet only works on blocks the player can reach (the client sends the block under the crosshair). */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void autoRouteOnlyWithinReach(GameTestHelper helper) {
+        wall(helper);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, LOAD_BOX, PghvBlocks.OUTLET_EU.get());
+        helper.runAfterDelay(3, () -> {
+            FakePlayer p = layer(helper, GameType.SURVIVAL, 64);
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            Vec3 away = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(2, 1, 2)));
+            p.moveTo(away.x, away.y, away.z, 0, 0);
+            InWallLaying.autoRoute(p, helper.absolutePos(LOAD_BOX));
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 0, "cables to an outlet 9 blocks away");
+            Vec3 near = helper.absoluteVec(Vec3.atBottomCenterOf(LOAD_BOX.relative(OUT, 3)));
+            p.moveTo(near.x, near.y, near.z, 0, 0);
+            InWallLaying.autoRoute(p, helper.absolutePos(LOAD_BOX));
+            helper.assertValueEqual(box.getOwned().size(), 1, "cables from in front of the outlet");
+            helper.succeed();
+        });
+    }
+
+    private static FakePlayer layingFrom(GameTestHelper helper, BlockPos absStart, String dimension) {
+        FakePlayer p = layer(helper, GameType.CREATIVE, 1);
+        PghvTestUtil.use(helper, p, BOX, OUT);
+        CompoundTag t = InWallLaying.laying(p.getMainHandItem()).copy();
+        t.putLong("S", absStart.asLong());
+        t.putString("D", dimension);
+        p.getMainHandItem().set(PghvDataComponents.INWALL_LAYING.get(), t);
+        return p;
+    }
+
+    /** Cable started in another dimension: key R cancels it like a click does. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void autoRouteNotFromOtherDimension(GameTestHelper helper) {
+        wall(helper);
+        BlockPos outlet = new BlockPos(9, 2, 4);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, outlet, PghvBlocks.OUTLET_EU.get());
+        helper.runAfterDelay(3, () -> {
+            FakePlayer p = layingFrom(helper, helper.absolutePos(BOX), "minecraft:the_nether");
+            InWallLaying.autoRoute(p, helper.absolutePos(outlet));
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 0, "cables started in the nether");
+            helper.assertTrue(InWallLaying.laying(p.getMainHandItem()) == null, "laying cancelled");
+            helper.succeed();
+        });
+    }
+
+    /** Key R far away from the start: no chunk is loaded for the search. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void autoRouteLoadsNoChunks(GameTestHelper helper) {
+        wall(helper);
+        BlockPos outlet = new BlockPos(9, 2, 4);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, outlet, PghvBlocks.OUTLET_EU.get());
+        helper.runAfterDelay(3, () -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos farStart = helper.absolutePos(BOX).offset(20000, 0, 0);
+            BlockPos farRoute = helper.absolutePos(BOX).offset(40000, 0, 0);
+            helper.assertFalse(level.isLoaded(farStart) || level.isLoaded(farRoute), "far chunks not loaded before");
+            FakePlayer p = layingFrom(helper, farStart, level.dimension().location().toString());
+            InWallLaying.autoRoute(p, helper.absolutePos(outlet));
+            helper.assertFalse(level.isLoaded(farStart), "chunk of the start loaded by key R");
+            InWallRouting.route(level, farRoute, farRoute.east(3));
+            helper.assertFalse(level.isLoaded(farRoute), "chunk loaded by the route search");
+            helper.succeed();
+        });
     }
 }

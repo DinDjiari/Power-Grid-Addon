@@ -312,14 +312,33 @@ public final class InWallLaying {
         if (t == null)
             return;
         ServerLevel level = player.serverLevel();
-        if (!level.isLoaded(target) || player.distanceToSqr(Vec3.atCenterOf(target)) > 64 * 64)
+        // Same reach as a normal click: the client sends the block under the crosshair.
+        if (!level.isLoaded(target) || !player.canInteractWithBlock(target, 1.0))
             return;
+        if (!t.getString("D").equals(level.dimension().location().toString())) {
+            stack.remove(PghvDataComponents.INWALL_LAYING.get());
+            msg(player, "pghv.wall.msg.invalid_start", ChatFormatting.RED);
+            return;
+        }
         if (!isTarget(level, target)) {
             msg(player, "pghv.wall.msg.no_target", ChatFormatting.RED);
             return;
         }
         BlockPos startPos = start(t);
         List<Vec3> pts = points(t);
+        // Straight to the target is already too long: no route can be shorter, do not search (nor load chunks for it).
+        List<Vec3> straight = new ArrayList<>();
+        straight.add(Vec3.atCenterOf(startPos));
+        straight.addAll(pts);
+        straight.add(Vec3.atCenterOf(target));
+        if (InWallCable.length(straight) > MAX_LENGTH) {
+            msg(player, "pghv.wall.msg.too_long", ChatFormatting.RED, (int) MAX_LENGTH);
+            return;
+        }
+        if (!level.isLoaded(startPos)) {
+            msg(player, "pghv.wall.msg.no_route", ChatFormatting.RED);
+            return;
+        }
         BlockPos from = pts.isEmpty() ? InWallRouting.anchor(level, startPos) : BlockPos.containing(pts.get(pts.size() - 1));
         BlockPos to = InWallRouting.anchor(level, target);
         List<BlockPos> path = InWallRouting.route(level, from, to);
