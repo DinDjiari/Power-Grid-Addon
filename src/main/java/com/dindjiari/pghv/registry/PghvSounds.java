@@ -40,6 +40,8 @@ public class PghvSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MAIN_SWITCH_OFF = register("block.house_connection_box.off");
     public static final DeferredHolder<SoundEvent, SoundEvent> COOLING_FAN_RUN = register("block.cooling_fan.run");
     public static final DeferredHolder<SoundEvent, SoundEvent> COOLING_FAN_TRIP = register("block.cooling_fan.trip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRANSFORMER_ARC = register("block.transformer.arc");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRANSFORMER_CORONA = register("block.transformer.corona");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(

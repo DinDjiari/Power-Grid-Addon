@@ -90,5 +90,19 @@
     "sounds": [
       "pghv:breaker_trip"
     ]
+  },
+  "block.transformer.arc": {
+    "subtitle": "pghv.subtitle.transformer.arc",
+    "sounds": [
+      "pghv:transformer_arc1",
+      "pghv:transformer_arc2"
+    ]
+  },
+  "block.transformer.corona": {
+    "subtitle": "pghv.subtitle.transformer.corona",
+    "sounds": [
+      "pghv:transformer_corona1",
+      "pghv:transformer_corona2"
+    ]
   }
 }
