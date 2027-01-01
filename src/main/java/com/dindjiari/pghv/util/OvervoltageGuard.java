@@ -21,8 +21,13 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Overvoltage protection by explosion (Discord request "when power go too high explode"): above the limit the device
@@ -30,6 +35,19 @@ import net.minecraft.world.phys.Vec3;
  * explosion. One instance per block entity, server side only, not saved (a reload restarts the countdown).
  */
 public final class OvervoltageGuard {
+    /** Dropped items are neither destroyed nor thrown away. */
+    private static final ExplosionDamageCalculator SPARE_ITEMS = new ExplosionDamageCalculator() {
+        @Override
+        public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
+            return !(entity instanceof ItemEntity);
+        }
+
+        @Override
+        public float getKnockbackMultiplier(Entity entity) {
+            return entity instanceof ItemEntity ? 0 : super.getKnockbackMultiplier(entity);
+        }
+    };
+
     private int ticksOver;
 
     /** True while the voltage is above the limit (for goggles). */
@@ -64,8 +82,16 @@ public final class OvervoltageGuard {
 
     /** Explosion at the device (entities take damage; blocks only if the config says so). */
     public static void explode(ServerLevel level, BlockPos pos, float power) {
-        Vec3 c = Vec3.atCenterOf(pos);
-        level.explode(null, c.x, c.y, c.z, power,
+        explode(level, pos, power, null);
+    }
+
+    /** As {@link #explode}, but items survive: for devices that drop wire or modules right where they explode. */
+    public static void explodeSparingItems(ServerLevel level, BlockPos pos, float power) {
+        explode(level, pos, power, SPARE_ITEMS);
+    }
+
+    private static void explode(ServerLevel level, BlockPos pos, float power, @Nullable ExplosionDamageCalculator calculator) {
+        level.explode(null, Explosion.getDefaultDamageSource(level, null), calculator, Vec3.atCenterOf(pos), power, false,
                 PghvConfig.EXPLOSION_BREAKS_BLOCKS.get() ? Level.ExplosionInteraction.BLOCK : Level.ExplosionInteraction.NONE);
     }
 }

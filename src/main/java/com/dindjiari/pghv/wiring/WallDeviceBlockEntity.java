@@ -440,7 +440,7 @@ public abstract class WallDeviceBlockEntity extends ElectricBlockEntity implemen
             return;
         BlockPos pos = worldPosition;
         server.removeBlock(pos, false);
-        OvervoltageGuard.explode(server, pos, explosionPower());
+        OvervoltageGuard.explodeSparingItems(server, pos, explosionPower());
     }
 
     /** Voltage between two terminals (V), 0 if not simulated. */
