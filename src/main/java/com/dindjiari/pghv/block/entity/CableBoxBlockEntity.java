@@ -165,10 +165,13 @@ public class CableBoxBlockEntity extends ElectricBlockEntity implements IHaveGog
         notifyUpdate();
     }
 
+    /** Callers sync afterwards, so the last sent status is reset as well (else a new cable is never reported). */
     private void resetStatus() {
         linked = false;
+        sentLinked = false;
         for (int i = 0; i < CableCores.COUNT; ++i) {
             currents[i] = 0;
+            sentCurrents[i] = 0;
         }
     }
 
@@ -418,6 +421,7 @@ public class CableBoxBlockEntity extends ElectricBlockEntity implements IHaveGog
         if (owner != null && level.isLoaded(owner) && level.getBlockEntity(owner) instanceof CableBoxBlockEntity ownerBox
                 && worldPosition.equals(ownerBox.partner)) {
             ownerBox.dropWires(); // the owner rebuilds them once this box is back
+            ownerBox.sentLinked = false; // sent right below
             ownerBox.sendData();
         }
         if (partner != null && level.isLoaded(partner) && level.getBlockEntity(partner) instanceof CableBoxBlockEntity other
