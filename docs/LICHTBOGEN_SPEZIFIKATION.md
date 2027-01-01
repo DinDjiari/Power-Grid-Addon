@@ -10,8 +10,8 @@ voltage gets too high without/not close enough ground“. **Werte und Aussehen s
 - **Warnung:** Im 1,5-fachen Abstand knistert und funkt der Anschluss, bevor etwas passiert.
 - **Überschlag:** Lichtbogen vom Anschluss zum Ziel, Knall, Funken, Rauch. Das Ziel bekommt Schaden und wird vom Trafo
   weggestoßen. Danach lädt der Trafo 1 bis 1,5 s nach.
-- **Erdung schützt:** Steht ein Erdungsstab (Power Grid `grounding_rod`) oder Blitzableiter näher am Anschluss als das
-  Ziel, geht der Bogen dorthin und verletzt niemanden. Der Strom nimmt den kürzesten Weg.
+- **Erdung schützt:** Steht ein Erdungsstab (Power Grid `grounding_rod`) oder Blitzableiter im Warnabstand des
+  Anschlusses, springt der Bogen dorthin und verletzt niemanden.
 - **Abschirmung:** Blöcke zwischen Anschluss und Ziel halten den Bogen auf (Mauer, Glas, Trafohaus).
 - Im Kreativmodus sieht man den Bogen, bekommt aber keinen Schaden. Zuschauer und Rüstungsständer sind kein Ziel.
 - Der Bogen ist ein Effekt: Er belastet das Netz nicht und löst keine Sicherung aus.
@@ -34,7 +34,7 @@ Voltmeter sie anzeigt). Der geerdete Anschluss einer Wicklung zieht keinen Bogen
 | ab 285 kV | 8 Blöcke | 12 Blöcke | ab 16 Herzen |
 
 ## Aussehen und Ton
-- Bogen: Power Grids eigener Lichtbogen-Effekt (wie Funkenstrecke und Electrozapper), drei Stränge übereinander,
+- Bogen: Power Grids eigener Lichtbogen-Effekt (wie Funkenstrecke und Electrozapper), vier Stränge übereinander,
   0,4 s lang flackernd, dazu Funken an beiden Enden und Rauch am Ziel.
 - Ton `pghv:block.transformer.arc` (Knall und 100-Hz-Brummen) und `pghv:block.transformer.corona` (Knistern).
 - Todesmeldung: „… kam einem Hochspannungstrafo zu nahe“.

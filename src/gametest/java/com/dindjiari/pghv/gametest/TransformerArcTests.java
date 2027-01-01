@@ -138,13 +138,11 @@ public class TransformerArcTests {
         helper.succeedWhen(() -> assertHitByArc(helper, golem, 20_000));
     }
 
-    /** A rod nearer to the terminal takes the arc; without it the golem is hit. */
-    private static void rodTest(GameTestHelper helper, BlockState rod) {
+    /** A rod near the transformer takes the arc although the golem is closer; without it the golem is hit. */
+    private static void rodTest(GameTestHelper helper, BlockPos rodPos, BlockState rod) {
         energize(helper, 20_000);
-        // Rod right above the terminals, golem (1.4 wide) about 1.3 blocks away
-        BlockPos rodPos = MAIN.above(2);
         helper.setBlock(rodPos, rod);
-        LivingEntity golem = target(helper, CLOSE.south());
+        LivingEntity golem = target(helper, CLOSE);
         helper.runAfterDelay(80, () -> {
             helper.assertTrue(unharmed(golem), "the rod takes the arc");
             helper.setBlock(rodPos, Blocks.AIR);
@@ -154,12 +152,20 @@ public class TransformerArcTests {
 
     @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)
     public static void arcGoesToGroundingRod(GameTestHelper helper) {
-        rodTest(helper, ModdedBlocks.GROUNDING_ROD.getDefaultState());
+        rodTest(helper, MAIN.west(2), ModdedBlocks.GROUNDING_ROD.getDefaultState());
     }
 
     @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)
     public static void arcGoesToLightningRod(GameTestHelper helper) {
-        rodTest(helper, Blocks.LIGHTNING_ROD.defaultBlockState());
+        rodTest(helper, MAIN.above(3), Blocks.LIGHTNING_ROD.defaultBlockState());
+    }
+
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 120)
+    public static void arcIgnoresFarRod(GameTestHelper helper) {
+        energize(helper, 20_000);
+        helper.setBlock(MAIN.north(5), ModdedBlocks.GROUNDING_ROD.getDefaultState());
+        LivingEntity golem = target(helper, CLOSE);
+        helper.succeedWhen(() -> assertHitByArc(helper, golem, 20_000));
     }
 
     @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)

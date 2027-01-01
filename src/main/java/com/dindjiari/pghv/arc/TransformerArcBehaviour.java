@@ -45,6 +45,7 @@ import org.jetbrains.annotations.Nullable;
 import org.patryk3211.powergrid.collections.ModdedBlocks;
 import org.patryk3211.powergrid.electricity.base.ElectricBehaviour;
 import org.patryk3211.powergrid.electricity.base.IElectric;
+import org.patryk3211.powergrid.electricity.particles.SparkParticleData;
 import org.patryk3211.powergrid.electricity.particles.ZapParticleData;
 import org.patryk3211.powergrid.electricity.sim.node.OwnedFloatingNode;
 import org.patryk3211.powergrid.electricity.transformer.TransformerBlock;
@@ -58,7 +59,7 @@ import java.util.List;
 /**
  * Arc flash of a Power Grid transformer (Discord request "it can arc to things like people"): above the threshold
  * voltage its terminals crackle when somebody comes near and strike them when they come too close. An earthing rod or
- * lightning rod that is closer takes the arc. Server side only, not saved; attached by {@link TransformerArcs}.
+ * lightning rod near the terminal takes the arc instead. Server side only, not saved; attached by {@link TransformerArcs}.
  */
 public class TransformerArcBehaviour extends BlockEntityBehaviour {
     public static final BehaviourType<TransformerArcBehaviour> TYPE = new BehaviourType<>("pghv_transformer_arc");
@@ -69,6 +70,7 @@ public class TransformerArcBehaviour extends BlockEntityBehaviour {
     public static final int RECHARGE_TICKS = 20;
     private static final int TERMINALS = 4;
     private static final int ARC_LIFE = 8;
+    private static final float[] ARC_SPREAD = { 0.08f, 0.12f, 0.2f, 0.32f };
 
     private final TransformerBlockEntity transformer;
     private int timer;
@@ -128,7 +130,7 @@ public class TransformerArcBehaviour extends BlockEntityBehaviour {
         }
         if (strike != null && recharge <= 0) {
             recharge = RECHARGE_TICKS + level.random.nextInt(RECHARGE_TICKS / 2 + 1);
-            Vec3 rod = closestRod(level, strike.from, strikeDistance);
+            Vec3 rod = closestRod(level, strike.from);
             strike(level, rod == null ? strike : new Strike(strike.from, rod, null));
         } else if (strike == null && warning != null) {
             crackle(level, hot, warning);
@@ -205,12 +207,12 @@ public class TransformerArcBehaviour extends BlockEntityBehaviour {
         return level.clip(new ArcClipContext(from, to, null)).getType() == HitResult.Type.MISS;
     }
 
-    /** Tip of the closest earthing rod or lightning rod that is nearer to the terminal than the target, or null. */
+    /** Tip of the closest earthing rod or lightning rod within the warning distance of the terminal, or null. */
     @Nullable
-    private static Vec3 closestRod(ServerLevel level, HotTerminal from, double maxDistance) {
+    private static Vec3 closestRod(ServerLevel level, HotTerminal from) {
         Vec3 closest = null;
-        double best = maxDistance;
-        AABB area = AABB.ofSize(from.pos, 0, 0, 0).inflate(maxDistance);
+        double best = from.reach * ArcPhysics.WARNING_FACTOR;
+        AABB area = AABB.ofSize(from.pos, 0, 0, 0).inflate(best);
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(area.minX, area.minY, area.minZ),
                 BlockPos.containing(area.maxX, area.maxY, area.maxZ))) {
             BlockState state = level.getBlockState(pos);
@@ -249,12 +251,14 @@ public class TransformerArcBehaviour extends BlockEntityBehaviour {
     private static void strike(ServerLevel level, Strike strike) {
         Vec3 from = strike.from.pos;
         Vec3 end = strike.end;
-        // Three strands on top of each other, flickering (Power Grid's own arc effect)
-        for (int i = 0; i < 3; ++i)
-            level.sendParticles(new ZapParticleData(end, true, ARC_LIFE - 2 * i, -1, 1f - 0.3f * i),
+        // Flickering strands on top of each other: a tight core and two wilder ones (Power Grid's own arc effect)
+        int segments = Math.max(6, (int) Math.round(from.distanceTo(end) * 3));
+        for (int i = 0; i < ARC_SPREAD.length; ++i)
+            level.sendParticles(new ZapParticleData(end, true, ARC_LIFE - i, segments, ARC_SPREAD[i]),
                     from.x, from.y, from.z, 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, from.x, from.y, from.z, 12, 0.1, 0.1, 0.1, 0.4);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, end.x, end.y, end.z, 16, 0.15, 0.2, 0.15, 0.6);
+        level.sendParticles(SparkParticleData.INSTANCE, end.x, end.y, end.z, 8, 0.1, 0.1, 0.1, 0.25);
         level.sendParticles(ParticleTypes.SMOKE, end.x, end.y, end.z, 8, 0.15, 0.2, 0.15, 0.02);
         level.playSound(null, from.x, from.y, from.z, PghvSounds.TRANSFORMER_ARC.get(), SoundSource.BLOCKS,
                 1.5f, 0.92f + level.random.nextFloat() * 0.16f);
