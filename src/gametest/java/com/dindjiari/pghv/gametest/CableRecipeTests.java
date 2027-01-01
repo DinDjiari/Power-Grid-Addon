@@ -33,13 +33,18 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.connection.ConnectionType;
@@ -174,6 +179,44 @@ public class CableRecipeTests {
             helper.assertTrue(copy.matches(input, level), id + ": copy must match");
             helper.assertValueEqual(CableCores.get(copy.assemble(input, level.registryAccess())), IRON3, id + ": cores of the copy");
         }
+        helper.succeed();
+    }
+
+    /** Clicks a recipe in the recipe book and returns what the grid makes of the placed items. */
+    private static ItemStack clickRecipe(FakePlayer player, RecipeBookMenu<?, ?> menu, RecipeHolder<?> recipe) {
+        player.containerMenu = menu;
+        player.getRecipeBook().add(recipe);
+        menu.handlePlacement(false, recipe, player);
+        ItemStack result = menu.getSlot(menu.getResultSlotIndex()).getItem().copy();
+        menu.clearCraftingContent();
+        player.containerMenu = player.inventoryMenu;
+        return result;
+    }
+
+    @GameTest(template = PghvTestUtil.TEMPLATE)
+    public static void recipeBookPlacesCables(GameTestHelper helper) {
+        Level level = helper.getLevel();
+        FakePlayer player = PghvTestUtil.player(helper, GameType.SURVIVAL, new BlockPos(5, 1, 5));
+        ContainerLevelAccess access = ContainerLevelAccess.create(level, helper.absolutePos(new BlockPos(5, 1, 5)));
+
+        player.getInventory().setItem(0, wire(CableCores.IRON, 6));
+        ItemStack table = clickRecipe(player, new CraftingMenu(1, player.getInventory(), access), recipe(helper, ASSEMBLY));
+        helper.assertTrue(table.is(PghvItems.BARE_CABLE.get()) && CableCores.get(table).equals(IRON3),
+                "recipe book in the crafting table: 3 iron wires, got " + table);
+        ItemStack inventory = clickRecipe(player, player.inventoryMenu, recipe(helper, ASSEMBLY));
+        helper.assertTrue(inventory.is(PghvItems.BARE_CABLE.get()) && CableCores.get(inventory).equals(IRON3),
+                "recipe book in the 2x2 grid: 3 iron wires, got " + inventory);
+        helper.assertTrue(player.getInventory().getItem(0).isEmpty(), "6 wires used");
+
+        // crafted cable, as the crafting table hands it out
+        CraftingInput wires = CraftingInput.of(3, 1, List.of(wire(CableCores.COPPER, 1), wire(CableCores.COPPER, 1), wire(CableCores.COPPER, 1)));
+        ItemStack crafted = ((CraftingRecipe) recipe(helper, ASSEMBLY).value()).assemble(wires, level.registryAccess());
+        player.getInventory().setItem(0, crafted);
+        player.getInventory().setItem(1, new ItemStack(Items.DRIED_KELP, 8));
+        ItemStack cable = clickRecipe(player, new CraftingMenu(2, player.getInventory(), access), recipe(helper, INSULATION));
+        helper.assertTrue(cable.is(PghvItems.UNDERGROUND_CABLE.get()),
+                "recipe book must place the crafted bare cable in the middle, result: " + cable);
+        helper.assertValueEqual(CableCores.get(cable), CableCores.DEFAULT, "cores");
         helper.succeed();
     }
 }
