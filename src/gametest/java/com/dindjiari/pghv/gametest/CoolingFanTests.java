@@ -38,11 +38,14 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.patryk3211.powergrid.collections.ModdedBlocks;
 import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
+import org.patryk3211.powergrid.electricity.creative.CreativeSourceBlockEntity;
 import org.patryk3211.powergrid.electricity.transformer.TransformerBlockEntity;
 import org.patryk3211.powergrid.electricity.transformer.TransformerMediumBlock;
 
@@ -51,6 +54,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
 @GameTestHolder(Pghv.MOD_ID)
@@ -223,6 +227,41 @@ public class CoolingFanTests {
         int drops = PghvTestUtil.countDrops(helper, PghvItems.COOLING_FAN.get());
         helper.assertTrue(drops <= 1, "explosion dropped " + drops + " fans");
         helper.succeed();
+    }
+
+    // ---- overvoltage ----
+
+    /** "Destroyed without drop" must also hold when another mod cancels the explosion (claim protection). */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 250)
+    public static void fanOvervoltageDropsNothingWithoutExplosion(GameTestHelper helper) {
+        PghvTestUtil.floor(helper);
+        placeOnFloor(helper, FREE, Direction.SOUTH);
+        BlockPos source = new BlockPos(2, 1, 2);
+        int[] cancelled = { 0 };
+        Consumer<ExplosionEvent.Start> protection = event -> {
+            if (event.getLevel() == helper.getLevel() && helper.getBounds().contains(event.getExplosion().center())) {
+                ++cancelled[0];
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(ExplosionEvent.Start.class, protection);
+        helper.runAfterDelay(2, () -> {
+            PghvTestUtil.voltageSource(helper, source, HvCoolingFanBlockEntity.RATED_VOLTAGE);
+            PghvTestUtil.wire(helper, source, 0, FREE, 0, 0.01f);
+            PghvTestUtil.wire(helper, source, 1, FREE, 1, 0.01f);
+        });
+        helper.runAfterDelay(40, () -> {
+            CreativeSourceBlockEntity be = helper.getBlockEntity(source);
+            be.setValue(600f);
+        });
+        helper.runAfterDelay(170, () -> {
+            NeoForge.EVENT_BUS.unregister(protection);
+            helper.assertValueEqual(cancelled[0], 1, "cancelled explosions");
+            for (int part = 0; part < 4; ++part)
+                helper.assertBlockNotPresent(PghvBlocks.COOLING_FAN.get(), HvCoolingFanBlock.cellOf(FREE, Direction.SOUTH, part));
+            helper.assertValueEqual(PghvTestUtil.countDrops(helper, PghvItems.COOLING_FAN.get()), 0, "drops of the fried fan");
+            helper.succeed();
+        });
     }
 
     // ---- schematics and structures ----

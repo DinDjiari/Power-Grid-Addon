@@ -368,7 +368,8 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
         BlockState state = getBlockState();
         BlockPos main = worldPosition;
         Direction facing = state.getValue(HvCoolingFanBlock.FACING);
-        for (int part = 3; part >= 0; --part)
+        // Main part first: removing another part first would drop the fan item (onRemove).
+        for (int part = 0; part < 4; ++part)
             server.removeBlock(HvCoolingFanBlock.cellOf(main, facing, part), false);
         OvervoltageGuard.explode(server, main, 2.0f);
     }
