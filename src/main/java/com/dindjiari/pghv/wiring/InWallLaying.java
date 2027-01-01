@@ -30,6 +30,7 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -279,8 +280,9 @@ public final class InWallLaying {
         }
         stack.remove(PghvDataComponents.INWALL_LAYING.get());
         if (!creative) {
+            Item wire = stack.getItem(); // read once: the held stack may shrink to 0 and then reports air
             if (player != null)
-                ContainerHelper.clearOrCountMatchingItems(player.getInventory(), s -> s.is(stack.getItem()), wires, false);
+                ContainerHelper.clearOrCountMatchingItems(player.getInventory(), s -> s.is(wire), wires, false);
             else
                 stack.shrink(wires);
         }

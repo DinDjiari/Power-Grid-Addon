@@ -323,4 +323,27 @@ public class WallWiringTests {
             helper.succeed();
         });
     }
+
+    /** Held stack smaller than the cable needs: the rest comes from the inventory, no wire is gained when it is removed. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void wireTakenFromWholeInventory(GameTestHelper helper) {
+        wall(helper);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, LOAD_BOX, PghvBlocks.WALL_BOX.get());
+        helper.runAfterDelay(2, () -> {
+            FakePlayer p = layer(helper, GameType.SURVIVAL, 1);
+            p.getInventory().setItem(9, new ItemStack(wire(), 63));
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            PghvTestUtil.use(helper, p, LOAD_BOX, OUT);
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 1, "cable laid");
+            int wires = box.getOwned().get(0).wires();
+            helper.assertTrue(wires > 1, "cable needs more than the held stack");
+            helper.assertValueEqual(p.getInventory().countItem(wire()), 64 - wires, "wire left in the inventory");
+            helper.destroyBlock(LOAD_BOX);
+            helper.assertValueEqual(p.getInventory().countItem(wire()) + PghvTestUtil.countDrops(helper, wire()), 64,
+                    "wire after removing the cable");
+            helper.succeed();
+        });
+    }
 }
