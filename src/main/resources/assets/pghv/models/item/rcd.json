@@ -2,62 +2,34 @@
   "parent": "pghv:block/board/rcd_on",
   "display": {
     "gui": {
-      "rotation": [
-        0,
-        180,
-        0
-      ],
-      "translation": [
-        8.4,
-        0,
-        0
-      ],
-      "scale": [
-        1.4,
-        1.4,
-        1.4
-      ]
+      "rotation": [15, 200, 0],
+      "translation": [6.22, 2.02, 0],
+      "scale": [1.445, 1.445, 1.445]
     },
     "ground": {
-      "translation": [
-        -3,
-        0,
-        0
-      ],
-      "scale": [
-        0.6,
-        0.6,
-        0.6
-      ]
-    },
-    "firstperson_righthand": {
-      "rotation": [
-        0,
-        180,
-        0
-      ],
-      "translation": [
-        6,
-        0,
-        0
-      ]
+      "rotation": [0, 0, 0],
+      "translation": [-2.4, 3, 1.85],
+      "scale": [0.4, 0.4, 0.4]
     },
     "thirdperson_righthand": {
-      "rotation": [
-        0,
-        180,
-        0
-      ],
-      "translation": [
-        3.6,
-        0,
-        0
-      ],
-      "scale": [
-        0.6,
-        0.6,
-        0.6
-      ]
+      "rotation": [75, 45, 0],
+      "translation": [-0.36, -0.22, 0.73],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [-0.39, 0, 3.01],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 225, 0],
+      "translation": [0.39, 0, -3.01],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [-8.4, 0, 3.7],
+      "scale": [1.4, 1.4, 1.4]
     }
   }
 }

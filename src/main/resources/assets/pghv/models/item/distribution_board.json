@@ -2,217 +2,647 @@
   "credit": "pghv - DinDjiari",
   "parent": "block/block",
   "textures": {
-    "door": "pghv:block/board_door",
-    "frame": "pghv:block/board_frame",
-    "rail": "pghv:block/board_rail",
+    "bframe": "pghv:block/board_frame",
+    "wparts": "pghv:block/wall_parts",
+    "bdoor": "pghv:block/board_door",
     "particle": "pghv:block/board_door"
+  },
+  "display": {
+    "gui": {
+      "rotation": [15, 205, 0],
+      "translation": [-1.62, 0.9, 0],
+      "scale": [0.819, 0.819, 0.819]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3, 2],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [1.33, 1.22, 0.34],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [1.41, 0, 1.41],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 225, 0],
+      "translation": [-1.41, 0, -1.41],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0, 1.77],
+      "scale": [0.875, 0.875, 0.875]
+    }
   },
   "elements": [
     {
-      "name": "housing",
-      "from": [
-        0,
-        0,
-        0.75
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ],
+      "name": "gehaeuse",
+      "from": [0, 0, 1.25],
+      "to": [16, 16, 7],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            4,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "south": {
-          "uv": [
-            0,
-            4,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "east": {
-          "uv": [
-            0,
-            4,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "west": {
-          "uv": [
-            0,
-            4,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "up": {
-          "uv": [
-            0,
-            4,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        },
-        "down": {
-          "uv": [
-            0,
-            4,
-            16,
-            16
-          ],
-          "texture": "#frame"
-        }
+        "south": {"uv": [8, 0, 12, 16], "texture": "#bframe"},
+        "east": {"uv": [8, 0, 9.4375, 16], "texture": "#bframe"},
+        "west": {"uv": [8, 0, 9.4375, 16], "texture": "#bframe"},
+        "up": {"uv": [8, 0, 12, 5.75], "texture": "#bframe"},
+        "down": {"uv": [8, 0, 12, 5.75], "texture": "#bframe"}
       }
     },
     {
-      "name": "door",
-      "from": [
-        0,
-        0,
-        0.25
-      ],
-      "to": [
-        16,
-        16,
-        0.75
-      ],
+      "name": "frame_up_f",
+      "from": [0, 15, 0],
+      "to": [16, 16, 1.25],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#door"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#door"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#door"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#door"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#door"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#door"
-        }
+        "north": {"uv": [0, 3.5, 8, 4], "texture": "#wparts"}
       }
     },
     {
-      "name": "h",
-      "from": [
-        1,
-        6,
-        -0.5
-      ],
-      "to": [
-        2,
-        10,
-        0.25
-      ],
+      "name": "frame_up_stab",
+      "from": [3, 15, -0.2],
+      "to": [13, 15.4, 0],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            4,
-            1,
-            8
-          ],
-          "texture": "#rail"
-        },
-        "south": {
-          "uv": [
-            0,
-            4,
-            1,
-            8
-          ],
-          "texture": "#rail"
-        },
-        "east": {
-          "uv": [
-            0,
-            4,
-            1,
-            8
-          ],
-          "texture": "#rail"
-        },
-        "west": {
-          "uv": [
-            0,
-            4,
-            1,
-            8
-          ],
-          "texture": "#rail"
-        },
-        "up": {
-          "uv": [
-            0,
-            4,
-            1,
-            8
-          ],
-          "texture": "#rail"
-        },
-        "down": {
-          "uv": [
-            0,
-            4,
-            1,
-            8
-          ],
-          "texture": "#rail"
-        }
+        "north": {"uv": [0, 0.5, 5, 0.7], "texture": "#wparts"},
+        "up": {"uv": [0, 0.5, 5, 0.6], "texture": "#wparts"},
+        "down": {"uv": [0, 1.6, 5, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_up_schelle_l",
+      "from": [13, 15, -0.35],
+      "to": [16, 16, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 1.5, 1], "texture": "#wparts"},
+        "up": {"uv": [0, 0.5, 1.5, 0.675], "texture": "#wparts"},
+        "down": {"uv": [0, 1.675, 1.5, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_up_schraube_l",
+      "from": [13.9, 15.15, -0.45],
+      "to": [14.6, 15.85, -0.35],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [14.25, 15.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts"},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_up_schraube_l_schlitz",
+      "from": [13.9, 15.36, -0.48],
+      "to": [14.6, 15.64, -0.45],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [14.25, 15.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_up_schelle_r",
+      "from": [0, 15, -0.35],
+      "to": [3, 16, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 1.5, 1], "texture": "#wparts"},
+        "up": {"uv": [0, 0.5, 1.5, 0.675], "texture": "#wparts"},
+        "down": {"uv": [0, 1.675, 1.5, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_up_schraube_r",
+      "from": [1.4, 15.15, -0.45],
+      "to": [2.1, 15.85, -0.35],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [1.75, 15.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts"},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_up_schraube_r_schlitz",
+      "from": [1.4, 15.36, -0.48],
+      "to": [2.1, 15.64, -0.45],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [1.75, 15.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_down_f",
+      "from": [0, 0, 0],
+      "to": [16, 1, 1.25],
+      "faces": {
+        "north": {"uv": [0, 4, 8, 4.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_down_stab",
+      "from": [3, 0.6, -0.2],
+      "to": [13, 1, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 5, 0.7], "texture": "#wparts"},
+        "up": {"uv": [0, 0.5, 5, 0.6], "texture": "#wparts"},
+        "down": {"uv": [0, 1.6, 5, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_down_schelle_l",
+      "from": [13, 0, -0.35],
+      "to": [16, 1, 0],
+      "faces": {
+        "north": {"uv": [0, 1, 1.5, 1.5], "texture": "#wparts"},
+        "up": {"uv": [0, 1, 1.5, 1.175], "texture": "#wparts"},
+        "down": {"uv": [0, 2.175, 1.5, 2], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_down_schraube_l",
+      "from": [13.9, 0.15, -0.45],
+      "to": [14.6, 0.85, -0.35],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [14.25, 0.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_down_schraube_l_schlitz",
+      "from": [13.9, 0.36, -0.48],
+      "to": [14.6, 0.64, -0.45],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [14.25, 0.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_down_schelle_r",
+      "from": [0, 0, -0.35],
+      "to": [3, 1, 0],
+      "faces": {
+        "north": {"uv": [0, 1, 1.5, 1.5], "texture": "#wparts"},
+        "up": {"uv": [0, 1, 1.5, 1.175], "texture": "#wparts"},
+        "down": {"uv": [0, 2.175, 1.5, 2], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_down_schraube_r",
+      "from": [1.4, 0.15, -0.45],
+      "to": [2.1, 0.85, -0.35],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [1.75, 0.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts"},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_down_schraube_r_schlitz",
+      "from": [1.4, 0.36, -0.48],
+      "to": [2.1, 0.64, -0.45],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [1.75, 0.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_left_f",
+      "from": [15, 0, 0.02],
+      "to": [16, 16, 1.25],
+      "faces": {
+        "north": {"uv": [0, 3.5, 8, 4], "texture": "#wparts", "rotation": 90}
+      }
+    },
+    {
+      "name": "frame_left_stab",
+      "from": [15, 3, -0.2],
+      "to": [15.4, 13, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 5, 0.7], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1, 5, 1.1], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 5, 1.1], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "frame_left_schelle_o",
+      "from": [15, 13, -0.3],
+      "to": [16, 16, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 1.5, 1], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1, 1.5, 1.15], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 1.5, 1.15], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "frame_left_schraube_o",
+      "from": [15.15, 13.9, -0.4],
+      "to": [15.85, 14.6, -0.3],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [15.5, 14.25, -0.3]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts"},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_left_schraube_o_schlitz",
+      "from": [15.15, 14.11, -0.43],
+      "to": [15.85, 14.39, -0.4],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [15.5, 14.25, -0.3]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_left_schelle_u",
+      "from": [15, 0, -0.3],
+      "to": [16, 3, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 1.5, 1], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1, 1.5, 1.15], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 1.5, 1.15], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "frame_left_schraube_u",
+      "from": [15.15, 1.4, -0.4],
+      "to": [15.85, 2.1, -0.3],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [15.5, 1.75, -0.3]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_left_schraube_u_schlitz",
+      "from": [15.15, 1.61, -0.43],
+      "to": [15.85, 1.89, -0.4],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [15.5, 1.75, -0.3]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_right_f",
+      "from": [0, 0, 0.02],
+      "to": [1, 16, 1.25],
+      "faces": {
+        "north": {"uv": [0, 4, 8, 4.5], "texture": "#wparts", "rotation": 90}
+      }
+    },
+    {
+      "name": "frame_right_stab",
+      "from": [0.6, 3, -0.2],
+      "to": [1, 13, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 5, 0.7], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1, 5, 1.1], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 5, 1.1], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "frame_right_schelle_o",
+      "from": [0, 13, -0.3],
+      "to": [1, 16, 0],
+      "faces": {
+        "north": {"uv": [0, 1, 1.5, 1.5], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1.5, 1.5, 1.65], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1.5, 1.5, 1.65], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "frame_right_schraube_o",
+      "from": [0.15, 13.9, -0.4],
+      "to": [0.85, 14.6, -0.3],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [0.5, 14.25, -0.3]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts"},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_right_schraube_o_schlitz",
+      "from": [0.15, 14.11, -0.43],
+      "to": [0.85, 14.39, -0.4],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [0.5, 14.25, -0.3]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_right_schelle_u",
+      "from": [0, 0, -0.3],
+      "to": [1, 3, 0],
+      "faces": {
+        "north": {"uv": [0, 1, 1.5, 1.5], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1.5, 1.5, 1.65], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1.5, 1.5, 1.65], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "frame_right_schraube_u",
+      "from": [0.15, 1.4, -0.4],
+      "to": [0.85, 2.1, -0.3],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [0.5, 1.75, -0.3]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "frame_right_schraube_u_schlitz",
+      "from": [0.15, 1.61, -0.43],
+      "to": [0.85, 1.89, -0.4],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [0.5, 1.75, -0.3]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "door_feld",
+      "from": [3, 3, 1.2],
+      "to": [13, 13, 1.25],
+      "faces": {
+        "north": {"uv": [3, 3, 13, 13], "texture": "#bdoor"}
+      }
+    },
+    {
+      "name": "door_leiste_o",
+      "from": [0, 14, 0.25],
+      "to": [16, 16, 1.25],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 2], "texture": "#bdoor"}
+      }
+    },
+    {
+      "name": "door_leiste_u",
+      "from": [0, 0, 0.25],
+      "to": [16, 2, 1.25],
+      "faces": {
+        "north": {"uv": [0, 14, 16, 16], "texture": "#bdoor"}
+      }
+    },
+    {
+      "name": "door_leiste_l",
+      "from": [14, 2, 0.25],
+      "to": [16, 14, 1.25],
+      "faces": {
+        "north": {"uv": [0, 2, 2, 14], "texture": "#bdoor"}
+      }
+    },
+    {
+      "name": "door_leiste_r",
+      "from": [0, 2, 0.25],
+      "to": [2, 14, 1.25],
+      "faces": {
+        "north": {"uv": [14, 2, 16, 14], "texture": "#bdoor"}
+      }
+    },
+    {
+      "name": "door_zier_o",
+      "from": [2, 13, 0],
+      "to": [14, 14, 1.25],
+      "faces": {
+        "north": {"uv": [2, 2, 14, 3], "texture": "#bdoor"},
+        "east": {"uv": [0, 1, 0.5, 1.625], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.5, 1.625], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 6, 1.125], "texture": "#wparts"},
+        "down": {"uv": [0, 2.125, 6, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "door_zier_u",
+      "from": [2, 2, 0],
+      "to": [14, 3, 1.25],
+      "faces": {
+        "north": {"uv": [2, 13, 14, 14], "texture": "#bdoor"},
+        "east": {"uv": [0, 2, 0.5, 2.625], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 2, 0.5, 2.625], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 1.5, 6, 2.125], "texture": "#wparts"},
+        "down": {"uv": [0, 3, 6, 2.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "door_zier_l",
+      "from": [13, 3, 0],
+      "to": [14, 13, 1.25],
+      "faces": {
+        "north": {"uv": [2, 3, 3, 13], "texture": "#bdoor"},
+        "east": {"uv": [0, 1, 5, 1.625], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 5, 1.625], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "door_zier_r",
+      "from": [2, 3, 0],
+      "to": [3, 13, 1.25],
+      "faces": {
+        "north": {"uv": [13, 3, 14, 13], "texture": "#bdoor"},
+        "east": {"uv": [0, 2, 5, 2.625], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 2, 5, 2.625], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "door_lamelle_0",
+      "from": [4, 3.9, 0.5],
+      "to": [12, 5.5, 0.75],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [8, 4.7, 0.65]
+      },
+      "faces": {
+        "north": {"uv": [10, 6.3, 14, 7.1], "texture": "#wparts"},
+        "east": {"uv": [0, 4, 0.8, 4.125], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 4, 0.8, 4.125], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [10, 6, 14, 6.125], "texture": "#wparts"},
+        "down": {"uv": [0, 4.625, 4, 4.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "door_lamelle_1",
+      "from": [4, 6.1, 0.5],
+      "to": [12, 7.7, 0.75],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [8, 6.9, 0.65]
+      },
+      "faces": {
+        "north": {"uv": [10, 6.3, 14, 7.1], "texture": "#wparts"},
+        "east": {"uv": [0, 4, 0.8, 4.125], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 4, 0.8, 4.125], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [10, 6, 14, 6.125], "texture": "#wparts"},
+        "down": {"uv": [0, 4.625, 4, 4.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "door_lamelle_2",
+      "from": [4, 8.3, 0.5],
+      "to": [12, 9.9, 0.75],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [8, 9.1, 0.65]
+      },
+      "faces": {
+        "north": {"uv": [10, 6.3, 14, 7.1], "texture": "#wparts"},
+        "east": {"uv": [0, 4, 0.8, 4.125], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 4, 0.8, 4.125], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [10, 6, 14, 6.125], "texture": "#wparts"},
+        "down": {"uv": [0, 4.625, 4, 4.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "door_lamelle_3",
+      "from": [4, 10.5, 0.5],
+      "to": [12, 12.1, 0.75],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [8, 11.3, 0.65]
+      },
+      "faces": {
+        "north": {"uv": [10, 6.3, 14, 7.1], "texture": "#wparts"},
+        "east": {"uv": [0, 4, 0.8, 4.125], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 4, 0.8, 4.125], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [10, 6, 14, 6.125], "texture": "#wparts"},
+        "down": {"uv": [0, 4.625, 4, 4.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "handle_h",
+      "from": [1, 5.5, -0.15],
+      "to": [2.5, 10.5, 0.25],
+      "faces": {
+        "north": {"uv": [0, 1, 2.5, 1.75], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1.5, 2.5, 1.7], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1.5, 2.5, 1.7], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 1, 0.75, 1.2], "texture": "#wparts"},
+        "down": {"uv": [0, 2.2, 0.75, 2], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "handle_griff_o",
+      "from": [1.25, 9.4, -0.75],
+      "to": [2.25, 10.25, -0.15],
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.5, 0.925], "texture": "#wparts"},
+        "east": {"uv": [0, 1, 0.425, 1.3], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.425, 1.3], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.5, 0.8], "texture": "#wparts"},
+        "down": {"uv": [0, 1.8, 0.5, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "handle_griff_u",
+      "from": [1.25, 5.75, -0.75],
+      "to": [2.25, 6.6, -0.15],
+      "faces": {
+        "north": {"uv": [0, 1.5, 0.5, 1.925], "texture": "#wparts"},
+        "east": {"uv": [0, 2, 0.425, 2.3], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 2, 0.425, 2.3], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 1.5, 0.5, 1.8], "texture": "#wparts"},
+        "down": {"uv": [0, 2.8, 0.5, 2.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "handle_griff",
+      "from": [1.3, 6.1, -1],
+      "to": [2.2, 9.9, -0.4],
+      "faces": {
+        "north": {"uv": [8, 0, 9.9, 0.45], "texture": "#wparts", "rotation": 90},
+        "south": {"uv": [8, 0.5, 9.9, 0.95], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [8, 0.5, 9.9, 0.8], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [8, 0.5, 9.9, 0.8], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [8, 0, 8.45, 0.3], "texture": "#wparts"},
+        "down": {"uv": [8, 1.3, 8.45, 1], "texture": "#wparts"}
       }
     }
   ]

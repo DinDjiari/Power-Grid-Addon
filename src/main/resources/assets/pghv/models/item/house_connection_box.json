@@ -2,16 +2,34 @@
   "parent": "pghv:block/hak_closed",
   "display": {
     "gui": {
-      "rotation": [
-        30,
-        200,
-        0
-      ],
-      "scale": [
-        0.9,
-        0.9,
-        0.9
-      ]
+      "rotation": [20, 205, 0],
+      "translation": [2.16, -1.61, 0],
+      "scale": [0.953, 0.953, 0.953]
+    },
+    "ground": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 3.2, -2.1],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "thirdperson_righthand": {
+      "rotation": [75, 45, 0],
+      "translation": [-1.39, 3.89, -0.18],
+      "scale": [0.375, 0.375, 0.375]
+    },
+    "firstperson_righthand": {
+      "rotation": [0, 45, 0],
+      "translation": [-1.48, 0.2, -1.48],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 225, 0],
+      "translation": [1.48, 0.2, 1.48],
+      "scale": [0.4, 0.4, 0.4]
+    },
+    "fixed": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 0.47, -6.56],
+      "scale": [0.933, 0.933, 0.933]
     }
   }
 }
