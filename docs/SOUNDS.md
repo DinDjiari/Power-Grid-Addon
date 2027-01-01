@@ -15,6 +15,8 @@ Erzeugt mit `python3 tools/sounds/make_sounds.py` (numpy, scipy, ffmpeg/libvorbi
 | `block.house_connection_box.on/off` | roter Hauptschalter Hausanschlusskasten | echte Aufnahme, stark tiefer + Wumms |
 | `block.cooling_fan.run` | Laufgeräusch Kühllüfter (Schleife 2 s) | modelliert: Luftrauschen, Blattfrequenz 100 Hz, Motor |
 | `block.cooling_fan.trip` | Überhitzungsschutz löst aus | wie FI |
+| `block.transformer.arc` (2) | Lichtbogen am Trafo schlägt über | modelliert: Knall, 100-Hz-Brummen, Funken |
+| `block.transformer.corona` (2) | Warnung: Anschluss knistert | modelliert: Koronaentladung |
 
 Lüfter: `client/CoolingFanSound` (nur Client) folgt der Rotordrehzahl rel (1 = Andesit 100 %, Messing bis 2):
 Tonhöhe 0,55 + 0,45·rel, Lautstärke 0,2 + 0,5·rel, unter rel 0,25 ein-/ausgeblendet; Mitte des 2×2-Lüfters.

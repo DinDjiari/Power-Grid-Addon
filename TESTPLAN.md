@@ -107,3 +107,12 @@ Spezifikation: `docs/UEBERHITZUNGSSCHUTZ_SPEZIFIKATION.md`. Automatisch: `Overhe
 - [ ] Kreativ-Quelle 230 V an Schuko-Steckdose: nichts passiert. Auf 500 V stellen: Rauch/Funken, nach ~2 s Explosion, kein Drop.
 - [ ] Kühllüfter an 600 V: explodiert, alle 4 Teile weg. An 240 V: läuft normal.
 - [ ] Goggles zeigen „Explodiert über … V“. Config `breakBlocks = true`: Explosion zerstört auch Wandblöcke.
+
+## Lichtbogen am Trafo (docs/LICHTBOGEN_SPEZIFIKATION.md)
+- [ ] Mittlerer Trafo mit 20 kV am Ausgang, Überlebensmodus: bei etwa 3 Blöcken knistert und funkt der Anschluss,
+      bei etwa 2 Blöcken schlägt der Bogen über (gut 4 Herzen ohne Rüstung, Rückstoß weg vom Trafo).
+- [ ] 110 kV: Bogen schon bei 5 Blöcken. Unter 10 kV passiert nichts.
+- [ ] Erdungsstab oder Blitzableiter neben den Trafo stellen: Bogen springt in den Stab, niemand wird verletzt.
+- [ ] Mauer oder Glas zwischen Anschluss und Spieler: kein Bogen.
+- [ ] Kleiner Trafo verhält sich gleich. Kreativmodus: Bogen sichtbar, kein Schaden.
+- [ ] Ton und Untertitel („Lichtbogen schlägt über“, „Hochspannung knistert“), Todesmeldung deutsch und englisch.

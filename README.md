@@ -10,6 +10,8 @@ Addon fuer **Create: Power Grid 0.6.2** (NeoForge 1.21.1). Fuegt hinzu:
   `eu_light_bulb` (230 V) für Power-Grid-Fassungen
 - Hausinstallation: `house_connection_box`, `distribution_board` (bis 8×8, in der Wand) mit Power-Grid-Sicherungen,
   Power-Grid-Energiezähler, `rcd`, `main_switch`
+- Überspannung: pghv-Geräte rauchen und explodieren, wenn die Spannung dauerhaft zu hoch ist
+- Lichtbogen: Power-Grid-Trafos ab 10 kV schlagen auf Spieler und Mobs über, die zu nahe kommen; ein Erdungsstab schützt
 
 Autor: DinDjiari · Lizenz: Apache-2.0 (siehe `LICENSE`, `NOTICE`)
 
@@ -37,6 +39,15 @@ Autor: DinDjiari · Lizenz: Apache-2.0 (siehe `LICENSE`, `NOTICE`)
 ```
 
 Unter Windows: `gradlew.bat build` bzw. `gradlew.bat runClient`.
+
+Bricht der Start selten mit „Found unused register callbacks“ (Mod `create`) ab: Power Grid 0.6.2 lädt gleichzeitig mit
+Create, und deren gemeinsame Bibliothek Registrate verträgt das nicht. Das passiert nur in der Entwicklungsumgebung, nicht
+mit dem fertigen Jar. Neu starten hilft; dauerhaft hilft am Ende von `run/config/fml.toml` statt `dependencyOverrides = {}`:
+
+```
+[dependencyOverrides]
+powergrid = ["+create"]
+```
 
 ## Testen
 
