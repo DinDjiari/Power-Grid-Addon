@@ -43,6 +43,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -85,6 +86,13 @@ public final class InWallClient {
                 if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK)
                     PacketDistributor.sendToServer(new AutoRoutePayload(hit.getBlockPos()));
             }
+        }
+
+        /** Leaving a world or dimension drops the client level without removing its block entities one by one. */
+        @SubscribeEvent
+        public static void unload(LevelEvent.Unload event) {
+            if (event.getLevel().isClientSide())
+                WallDeviceBlockEntity.CLIENT_LOADED.removeIf(be -> be.getLevel() == event.getLevel());
         }
 
         @SubscribeEvent
