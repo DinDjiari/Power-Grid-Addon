@@ -24,6 +24,7 @@ import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.utility.BlockHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -33,7 +34,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -280,6 +284,42 @@ public class CoolingFanTests {
                     .peek(required -> helper.assertTrue(required.stack.is(block.asItem()), "requires " + required.stack))
                     .mapToInt(required -> required.stack.getCount()).sum();
             helper.assertValueEqual(items, 1, "fan items for one printed " + block);
+        }
+        helper.succeed();
+    }
+
+    /** Structure copied with every mirror setting: exactly one complete fan, front mirrored. */
+    @GameTest(template = PghvTestUtil.TEMPLATE)
+    public static void fanMirroredStructure(GameTestHelper helper) {
+        PghvTestUtil.floor(helper);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            placeOnFloor(helper, FREE, facing);
+            BlockPos min = helper.absolutePos(FREE.offset(-1, 0, -1));
+            StructureTemplate template = new StructureTemplate();
+            template.fillFromWorld(helper.getLevel(), min, new Vec3i(3, 2, 3), false, Blocks.AIR);
+            clearFan(helper, FREE, facing);
+
+            for (Mirror mirror : Mirror.values()) {
+                StructurePlaceSettings settings = new StructurePlaceSettings().setMirror(mirror).setIgnoreEntities(true);
+                BlockPos at = helper.absolutePos(FREE);
+                template.placeInWorld(helper.getLevel(), at, at, settings, helper.getLevel().getRandom(), Block.UPDATE_ALL);
+
+                String what = "facing " + facing + ", mirror " + mirror;
+                BlockPos main = null;
+                int parts = 0;
+                for (BlockPos pos : BlockPos.betweenClosed(FREE.offset(-4, 0, -4), FREE.offset(4, 2, 4))) {
+                    BlockState state = helper.getBlockState(pos);
+                    if (!state.is(PghvBlocks.COOLING_FAN.get()))
+                        continue;
+                    ++parts;
+                    if (state.getValue(HvCoolingFanBlock.PART) == 0)
+                        main = pos.immutable();
+                }
+                helper.assertValueEqual(parts, 4, "fan parts, " + what);
+                helper.assertTrue(main != null, "no main part, " + what);
+                assertFan(helper, main, mirror.mirror(facing), 2);
+                clearFan(helper, main, mirror.mirror(facing));
+            }
         }
         helper.succeed();
     }
