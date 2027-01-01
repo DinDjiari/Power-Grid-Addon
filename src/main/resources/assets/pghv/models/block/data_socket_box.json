@@ -10,11 +10,11 @@
   },
   "elements": [
     {
-      "name": "body",
+      "name": "back_plate",
       "from": [
         4,
         1,
-        10
+        15
       ],
       "to": [
         12,
@@ -26,8 +26,8 @@
           "uv": [
             0,
             0,
-            8,
-            10
+            4,
+            5
           ],
           "texture": "#box"
         },
@@ -35,122 +35,782 @@
           "uv": [
             0,
             0,
-            8,
-            10
+            4,
+            5
           ],
           "texture": "#box"
         },
         "east": {
           "uv": [
-            8,
+            4,
             0,
-            14,
-            10
+            4.5,
+            5
           ],
           "texture": "#box"
         },
         "west": {
           "uv": [
-            8,
+            4,
             0,
-            14,
-            10
+            4.5,
+            5
           ],
           "texture": "#box"
         },
         "up": {
           "uv": [
             0,
-            10,
-            8,
-            16
+            0,
+            4,
+            0.5
           ],
           "texture": "#box"
         },
         "down": {
           "uv": [
             0,
-            10,
-            8,
-            16
+            4.5,
+            4,
+            5
           ],
           "texture": "#box"
         }
       }
     },
     {
-      "name": "rail",
+      "name": "housing",
+      "from": [
+        5,
+        1,
+        11
+      ],
+      "to": [
+        11,
+        10,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            0,
+            7.5,
+            4.5
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            0,
+            9.5,
+            4.5
+          ],
+          "texture": "#box"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            0,
+            9.5,
+            4.5
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            2,
+            9.5,
+            4
+          ],
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "name": "lid_a",
       "from": [
         4,
-        11,
+        5,
+        10
+      ],
+      "to": [
+        12,
+        10,
         11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            0,
+            13.5,
+            2.5
+          ],
+          "texture": "#box"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            0,
+            13.5,
+            2.5
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            5,
+            15.5,
+            5.5
+          ],
+          "texture": "#box"
+        },
+        "up": {
+          "uv": [
+            11.5,
+            5,
+            15.5,
+            5.5
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            0,
+            10,
+            2.5
+          ],
+          "texture": "#box"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            0,
+            10,
+            2.5
+          ],
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "name": "lid_b",
+      "from": [
+        5,
+        4,
+        10.02
+      ],
+      "to": [
+        11,
+        5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            2.5,
+            13,
+            3
+          ],
+          "texture": "#box"
+        },
+        "south": {
+          "uv": [
+            10,
+            2.5,
+            13,
+            3
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            12,
+            5,
+            15,
+            5.5
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            10,
+            2.5,
+            10.5,
+            3
+          ],
+          "texture": "#box"
+        },
+        "west": {
+          "uv": [
+            10,
+            2.5,
+            10.5,
+            3
+          ],
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "name": "lid_c",
+      "from": [
+        6,
+        3,
+        10.04
+      ],
+      "to": [
+        10,
+        4,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            3,
+            12.5,
+            3.5
+          ],
+          "texture": "#box"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            3,
+            12.5,
+            3.5
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            5,
+            14.5,
+            5.5
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            10.5,
+            3,
+            11,
+            3.5
+          ],
+          "texture": "#box"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            3,
+            11,
+            3.5
+          ],
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "name": "type_plate",
+      "from": [
+        5,
+        1,
+        10.6
+      ],
+      "to": [
+        11,
+        3,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            5,
+            11,
+            6
+          ],
+          "texture": "#box"
+        },
+        "up": {
+          "uv": [
+            0,
+            7.5,
+            3,
+            8
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.5,
+            3,
+            8
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            8,
+            5,
+            8.5,
+            6
+          ],
+          "texture": "#box"
+        },
+        "west": {
+          "uv": [
+            8,
+            5,
+            8.5,
+            6
+          ],
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "name": "terminal_block",
+      "from": [
+        4,
+        10,
+        9.75
       ],
       "to": [
         12,
         11.5,
-        14.5
+        15
       ],
       "faces": {
-        "up": {
-          "uv": [
-            8,
-            10,
-            16,
-            13
-          ],
-          "texture": "#box"
-        },
-        "down": {
-          "uv": [
-            8,
-            10,
-            16,
-            13
-          ],
-          "texture": "#box"
-        },
         "north": {
           "uv": [
+            4,
+            5,
             8,
-            13,
-            16,
-            14
+            6
           ],
           "texture": "#box"
         },
         "south": {
           "uv": [
+            4,
+            5,
             8,
-            13,
-            16,
-            14
+            6
+          ],
+          "texture": "#box"
+        },
+        "up": {
+          "uv": [
+            0,
+            5,
+            4,
+            7.5
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            0,
+            5,
+            4,
+            7.5
           ],
           "texture": "#box"
         },
         "east": {
           "uv": [
-            8,
-            13,
-            11,
-            14
+            4,
+            5,
+            6.5,
+            6
           ],
           "texture": "#box"
         },
         "west": {
           "uv": [
-            8,
-            13,
-            11,
-            14
+            4,
+            5,
+            6.5,
+            6
           ],
           "texture": "#box"
         }
       }
     },
     {
-      "name": "socket_0",
+      "name": "mark_0",
       "from": [
+        4.5,
+        10.55,
+        9.5
+      ],
+      "to": [
+        5.7,
+        10.95,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        },
+        "west": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        },
+        "up": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "name": "mark_1",
+      "from": [
+        4.9,
+        10.15,
+        9.51
+      ],
+      "to": [
+        5.3,
+        11.35,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        },
+        "west": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        },
+        "up": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            3,
+            7.5,
+            3.5,
+            8
+          ],
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "name": "mark_2",
+      "from": [
+        7.4,
+        10.55,
+        9.5
+      ],
+      "to": [
+        8.6,
+        10.95,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            5,
+            11.5,
+            5.5
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            11,
+            5,
+            11.5,
+            5.5
+          ],
+          "texture": "#box"
+        },
+        "west": {
+          "uv": [
+            11,
+            5,
+            11.5,
+            5.5
+          ],
+          "texture": "#box"
+        },
+        "up": {
+          "uv": [
+            11,
+            5,
+            11.5,
+            5.5
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            11,
+            5,
+            11.5,
+            5.5
+          ],
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "name": "mark_3",
+      "from": [
+        10.5,
+        10.35,
+        9.5
+      ],
+      "to": [
+        11.3,
+        11.15,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            7.5,
+            4,
+            8
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            7.5,
+            4,
+            8
+          ],
+          "texture": "#box"
+        },
+        "west": {
+          "uv": [
+            3.5,
+            7.5,
+            4,
+            8
+          ],
+          "texture": "#box"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            7.5,
+            4,
+            8
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            7.5,
+            4,
+            8
+          ],
+          "texture": "#box"
+        }
+      }
+    },
+    {
+      "name": "socket_ring_top",
+      "from": [
+        6,
+        9,
+        9
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            0,
+            5,
+            1
+          ],
+          "texture": "#socket"
+        },
+        "up": {
+          "uv": [
+            1,
+            6,
+            5,
+            7
+          ],
+          "texture": "#socket"
+        },
+        "down": {
+          "uv": [
+            1,
+            7,
+            5,
+            8
+          ],
+          "texture": "#socket"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            9,
+            1
+          ],
+          "texture": "#socket"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            9,
+            1
+          ],
+          "texture": "#socket"
+        }
+      }
+    },
+    {
+      "name": "socket_ring_bottom",
+      "from": [
+        6,
+        4,
+        9
+      ],
+      "to": [
+        10,
         5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            5,
+            5,
+            6
+          ],
+          "texture": "#socket"
+        },
+        "up": {
+          "uv": [
+            1,
+            6,
+            5,
+            7
+          ],
+          "texture": "#socket"
+        },
+        "down": {
+          "uv": [
+            1,
+            7,
+            5,
+            8
+          ],
+          "texture": "#socket"
+        },
+        "east": {
+          "uv": [
+            8,
+            5,
+            9,
+            6
+          ],
+          "texture": "#socket"
+        },
+        "west": {
+          "uv": [
+            8,
+            5,
+            9,
+            6
+          ],
+          "texture": "#socket"
+        }
+      }
+    },
+    {
+      "name": "socket_ring_left",
+      "from": [
+        10,
         5,
         9
       ],
@@ -164,16 +824,25 @@
           "uv": [
             0,
             1,
-            6,
+            1,
             5
           ],
           "texture": "#socket"
         },
-        "south": {
+        "east": {
           "uv": [
-            0,
+            7,
             1,
-            6,
+            8,
+            5
+          ],
+          "texture": "#socket"
+        },
+        "west": {
+          "uv": [
+            8,
+            1,
+            9,
             5
           ],
           "texture": "#socket"
@@ -182,7 +851,7 @@
           "uv": [
             0,
             6,
-            6,
+            1,
             7
           ],
           "texture": "#socket"
@@ -190,96 +859,93 @@
         "down": {
           "uv": [
             0,
-            6,
-            6,
-            7
-          ],
-          "texture": "#socket"
-        },
-        "east": {
-          "uv": [
-            6,
-            0,
-            7,
-            4
-          ],
-          "texture": "#socket"
-        },
-        "west": {
-          "uv": [
-            6,
-            0,
-            7,
-            4
+            8,
+            1,
+            9
           ],
           "texture": "#socket"
         }
       }
     },
     {
-      "name": "socket_1",
+      "name": "socket_ring_right",
       "from": [
-        6,
-        4,
-        8.99
+        5,
+        5,
+        9
       ],
       "to": [
-        10,
-        10,
+        6,
+        9,
         10
       ],
       "faces": {
         "north": {
           "uv": [
-            1,
-            0,
             5,
-            6
+            1,
+            6,
+            5
           ],
           "texture": "#socket"
         },
-        "south": {
+        "west": {
           "uv": [
+            7,
             1,
-            0,
-            5,
-            6
+            8,
+            5
+          ],
+          "texture": "#socket"
+        },
+        "east": {
+          "uv": [
+            8,
+            1,
+            9,
+            5
           ],
           "texture": "#socket"
         },
         "up": {
           "uv": [
-            0,
+            5,
             6,
-            4,
+            6,
             7
           ],
           "texture": "#socket"
         },
         "down": {
           "uv": [
-            0,
+            5,
+            8,
             6,
-            4,
-            7
+            9
           ],
           "texture": "#socket"
-        },
-        "east": {
+        }
+      }
+    },
+    {
+      "name": "socket_insert",
+      "from": [
+        6,
+        5,
+        9.5
+      ],
+      "to": [
+        10,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
           "uv": [
-            6,
-            0,
-            7,
-            6
-          ],
-          "texture": "#socket"
-        },
-        "west": {
-          "uv": [
-            6,
-            0,
-            7,
-            6
+            1,
+            1,
+            5,
+            5
           ],
           "texture": "#socket"
         }
