@@ -15,6 +15,8 @@ voltage gets too high without/not close enough ground“. **Werte und Aussehen s
 - **Erdung schützt:** Steht ein Erdungsstab (Power Grid `grounding_rod`) oder Blitzableiter im Warnabstand des
   Anschlusses, springt der Bogen dorthin und verletzt niemanden.
 - **Abschirmung:** Blöcke zwischen Anschluss und Ziel halten den Bogen auf (Mauer, Glas, Trafohaus).
+- Mobs schließt Dorfbewohner und Haustiere ein. Ein erhobener Schild Richtung Trafo fängt den Bogen ab.
+- Der Bogen nimmt immer das nächste Ziel, auch wenn es unverwundbar ist (z. B. ein Kreativspieler).
 - Im Kreativmodus sieht man den Bogen, bekommt aber keinen Schaden. Zuschauer und Rüstungsständer sind kein Ziel.
 - Der Bogen ist ein Effekt: Er belastet das Netz nicht und löst keine Sicherung aus.
 

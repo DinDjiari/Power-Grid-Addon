@@ -114,6 +114,7 @@ public class TransformerArcBehaviour extends BlockEntityBehaviour {
         Strike strike = null;
         double strikeDistance = Double.MAX_VALUE;
         HotTerminal warning = null;
+        double warningDistance = Double.MAX_VALUE;
         for (HotTerminal t : hot) {
             for (LivingEntity e : nearby) {
                 Vec3 end = nearestPoint(e.getBoundingBox(), t.pos);
@@ -121,7 +122,10 @@ public class TransformerArcBehaviour extends BlockEntityBehaviour {
                 if (distance > t.reach * ArcPhysics.WARNING_FACTOR || distance >= strikeDistance
                         || !isOpen(level, t.pos, end))
                     continue;
-                warning = t;
+                if (distance < warningDistance) {
+                    warning = t;
+                    warningDistance = distance;
+                }
                 if (distance <= t.reach) {
                     strike = new Strike(t, end, e);
                     strikeDistance = distance;
@@ -215,6 +219,8 @@ public class TransformerArcBehaviour extends BlockEntityBehaviour {
         AABB area = AABB.ofSize(from.pos, 0, 0, 0).inflate(best);
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(area.minX, area.minY, area.minZ),
                 BlockPos.containing(area.maxX, area.maxY, area.maxZ))) {
+            if (!level.isLoaded(pos))
+                continue;
             BlockState state = level.getBlockState(pos);
             boolean lightningRod = state.is(Blocks.LIGHTNING_ROD);
             if (!lightningRod && !state.is(ModdedBlocks.GROUNDING_ROD.get()))
