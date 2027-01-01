@@ -38,11 +38,15 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
+import java.util.function.Consumer;
 import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
 
 /**
@@ -289,5 +293,53 @@ public class HouseInstallationTests {
         helper.assertTrue(c != null, "controller " + when);
         PghvTestUtil.assertNear(helper, c.energyWh(), wh, 1e-6, "Wh " + when);
         PghvTestUtil.assertNear(helper, c.monthWh(), month, 1e-6, "month Wh " + when);
+    }
+
+    /** Runs action once after Power Grid's solver (level tick start) and before the block entities tick, like a Deployer. */
+    private static void beforeBlockEntitiesTick(GameTestHelper helper, Runnable action) {
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LevelTickEvent.Pre.class, new Consumer<>() {
+            @Override
+            public void accept(LevelTickEvent.Pre event) {
+                if (event.getLevel() != helper.getLevel())
+                    return;
+                NeoForge.EVENT_BUS.unregister(this);
+                action.run();
+            }
+        });
+    }
+
+    /** Fuse put in during the tick (Deployer): the old voltage across the open contact is no current, 2.3 A < 16 A. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 150)
+    public static void fuseHoldsWhenInsertedDuringTick(GameTestHelper helper) {
+        install(helper, false, 100);
+        helper.runAfterDelay(40, () -> board(helper, BOARD).remove(0, null));
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(loadVoltage(helper) < 1, "no fuse: no voltage, is " + loadVoltage(helper));
+            beforeBlockEntitiesTick(helper, () ->
+                    board(helper, BOARD).insert(0, BoardModule.FUSE, null, new ItemStack(BoardModule.FUSE.item())));
+        });
+        helper.runAfterDelay(80, () -> {
+            helper.assertValueEqual(board(helper, BOARD).state(0), 1, "fuse state");
+            helper.assertTrue(loadVoltage(helper) > 200, "230 V at the load, is " + loadVoltage(helper));
+            helper.succeed();
+        });
+    }
+
+    /** RCD switched on during the tick (Deployer): does not trip, the meter does not jump. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 150)
+    public static void rcdHoldsWhenSwitchedDuringTick(GameTestHelper helper) {
+        install(helper, false, 100);
+        double[] before = new double[1];
+        helper.runAfterDelay(10, () -> board(helper, BOARD).insert(1, BoardModule.RCD, null, new ItemStack(BoardModule.RCD.item())));
+        helper.runAfterDelay(40, () -> {
+            before[0] = board(helper, BOARD).energyWh();
+            beforeBlockEntitiesTick(helper, () -> board(helper, BOARD).toggleLever(1));
+        });
+        helper.runAfterDelay(60, () -> {
+            helper.assertValueEqual(board(helper, BOARD).state(1), 1, "RCD state");
+            double wh = board(helper, BOARD).energyWh() - before[0];
+            helper.assertTrue(wh > 0 && wh < 0.3, "about 0.15 Wh in 20 ticks, is " + wh); // 529 W
+            helper.succeed();
+        });
     }
 }

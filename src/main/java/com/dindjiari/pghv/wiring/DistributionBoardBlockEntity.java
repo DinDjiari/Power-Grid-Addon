@@ -360,9 +360,9 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
         super.tick();
         if (level == null || level.isClientSide)
             return;
-        // fuses
+        // fuses; a contact closed since the last solver step (Deployer) still has its open-contact voltage: no current yet
         for (int s = 0; s < 4; ++s) {
-            if (placeClosed(s) && placeCurrent(s) > ratings[s]) {
+            if (placeClosed(s) && placeWires[s].isConverged() && placeCurrent(s) > ratings[s]) {
                 states[s] = 2;
                 placeWires[s].setState(false);
                 level.playSound(null, worldPosition, PghvSounds.FUSE_BLOW.get(), SoundSource.BLOCKS, 1.0f, 0.9f + level.random.nextFloat() * 0.2f);
@@ -370,7 +370,8 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
             }
         }
         if (isController && linkL != null) {
-            double il = finite(linkL.current()), in = finite(linkN.current());
+            boolean solved = linkL.isConverged() && linkN.isConverged();
+            double il = solved ? finite(linkL.current()) : 0, in = solved ? finite(linkN.current()) : 0;
             // RCD
             if (linkL.getState() && Math.abs(Math.abs(il) - Math.abs(in)) > RCD_TRIP && hasRcd()) {
                 for (BlockPos p : board())
