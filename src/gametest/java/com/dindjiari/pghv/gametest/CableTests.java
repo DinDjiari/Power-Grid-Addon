@@ -494,6 +494,37 @@ public class CableTests {
         });
     }
 
+    /** Currents below 0.5 A (60 W lamp at 230 V) show up on box B and disappear again. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)
+    public static void cableSmallCurrentShownOnPartner(GameTestHelper helper) {
+        lay(helper, GameType.SURVIVAL, LENGTH);
+        BlockPos source = new BlockPos(2, 1, 6);
+        ElectricWire[] load = new ElectricWire[1];
+        helper.runAfterDelay(30, () -> {
+            PghvTestUtil.voltageSource(helper, source, 230f);
+            PghvTestUtil.wire(helper, source, 0, BOX_A, 0, 0.01f);
+            PghvTestUtil.wire(helper, source, 1, BOX_A, 1, 0.01f);
+            load[0] = PghvTestUtil.wire(helper, BOX_B, 0, BOX_B, 1, 880f);
+        });
+        helper.runAfterDelay(80, () -> {
+            double actual = Math.abs(wires(helper.getBlockEntity(BOX_A))[0].current());
+            PghvTestUtil.assertNear(helper, actual, 230 / 880.0, 0.02, "current in core 0");
+            assertShown(helper, BOX_A, actual);
+            assertShown(helper, BOX_B, actual);
+            load[0].remove();
+        });
+        helper.runAfterDelay(110, () -> {
+            assertShown(helper, BOX_A, 0);
+            assertShown(helper, BOX_B, 0);
+            helper.succeed();
+        });
+    }
+
+    private static void assertShown(GameTestHelper helper, BlockPos pos, double amps) {
+        float shown = ((float[]) field(helper.getBlockEntity(pos), "currents"))[0];
+        helper.assertTrue(Math.abs(shown - amps) <= 0.05, "box " + pos + " shows " + shown + " A instead of " + amps + " A");
+    }
+
     // ---- unload / reload ----
 
     @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 300)

@@ -31,6 +31,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -63,7 +64,9 @@ import java.util.Set;
  */
 public class CableBoxBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation {
     private static final double MIN_RESISTANCE = 1e-6;
-    private static final float CURRENT_SYNC_THRESHOLD = 0.5f;
+    /** Current change that triggers a sync: 2 % of the current, at least half a displayed digit, at most 0.5 A. */
+    private static final float CURRENT_SYNC_MIN = 0.05f;
+    private static final float CURRENT_SYNC_MAX = 0.5f;
     private static final Logger LOGGER = LogUtils.getLogger();
 
     // Persistent connection data. Not touched in the super constructor.
@@ -393,7 +396,8 @@ public class CableBoxBlockEntity extends ElectricBlockEntity implements IHaveGog
         if (linked != sentLinked)
             return true;
         for (int i = 0; i < CableCores.COUNT; ++i) {
-            if (Math.abs(currents[i] - sentCurrents[i]) > CURRENT_SYNC_THRESHOLD)
+            if (Math.abs(currents[i] - sentCurrents[i])
+                    > Mth.clamp(currents[i] * 0.02f, CURRENT_SYNC_MIN, CURRENT_SYNC_MAX))
                 return true;
         }
         return false;
