@@ -30,39 +30,42 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.Level;
+
+import java.util.Optional;
 
 /**
  * 3x3: bare cable in the centre, insulation (dried kelp) all around -> underground cable.
- * The cores are copied from the bare cable.
+ * The cores are copied from the bare cable. Extends ShapedRecipe to keep Create's mechanical mixer away,
+ * see {@link CableAssemblyRecipe}.
  */
-public class CableInsulationRecipe implements CraftingRecipe {
+public class CableInsulationRecipe extends ShapedRecipe {
     private static final int CENTER = 4;
 
     public static final MapCodec<CableInsulationRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(r -> r.category),
+            CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(CableInsulationRecipe::category),
             Ingredient.CODEC_NONEMPTY.fieldOf("core").forGetter(r -> r.core),
             Ingredient.CODEC_NONEMPTY.fieldOf("insulation").forGetter(r -> r.insulation),
             Codec.intRange(1, 64).optionalFieldOf("count", 1).forGetter(r -> r.count)
     ).apply(instance, CableInsulationRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CableInsulationRecipe> STREAM_CODEC = StreamCodec.composite(
-            CraftingBookCategory.STREAM_CODEC, r -> r.category,
+            CraftingBookCategory.STREAM_CODEC, CableInsulationRecipe::category,
             Ingredient.CONTENTS_STREAM_CODEC, r -> r.core,
             Ingredient.CONTENTS_STREAM_CODEC, r -> r.insulation,
             ByteBufCodecs.VAR_INT, r -> r.count,
             CableInsulationRecipe::new);
 
-    private final CraftingBookCategory category;
     private final Ingredient core;
     private final Ingredient insulation;
     private final int count;
 
     public CableInsulationRecipe(CraftingBookCategory category, Ingredient core, Ingredient insulation, int count) {
-        this.category = category;
+        super("", category, pattern(core, insulation), result(count));
         this.core = core;
         this.insulation = insulation;
         this.count = count;
@@ -87,35 +90,19 @@ public class CableInsulationRecipe implements CraftingRecipe {
         return out;
     }
 
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width >= 3 && height >= 3;
-    }
-
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
+    /** Displayed result; the real cores are set in {@link #assemble}. */
+    private static ItemStack result(int count) {
         ItemStack out = new ItemStack(PghvItems.UNDERGROUND_CABLE.get(), count);
         out.set(PghvDataComponents.CABLE_CORES.get(), CableCores.DEFAULT);
         return out;
     }
 
     /** Row-major 3x3 layout, so the recipe book places the bare cable in the centre. */
-    @Override
-    public NonNullList<Ingredient> getIngredients() {
-        return NonNullList.of(Ingredient.EMPTY,
+    private static ShapedRecipePattern pattern(Ingredient core, Ingredient insulation) {
+        return new ShapedRecipePattern(3, 3, NonNullList.of(Ingredient.EMPTY,
                 insulation, insulation, insulation,
                 insulation, core, insulation,
-                insulation, insulation, insulation);
-    }
-
-    @Override
-    public CraftingBookCategory category() {
-        return category;
-    }
-
-    @Override
-    public boolean isSpecial() {
-        return false;
+                insulation, insulation, insulation), Optional.empty());
     }
 
     @Override
