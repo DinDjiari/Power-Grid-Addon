@@ -63,6 +63,8 @@ public abstract class WallDeviceBlockEntity extends ElectricBlockEntity implemen
     public static final ResourceLocation WIRE_ID = ResourceLocation.fromNamespaceAndPath("powergrid", "insulated_copper_wire");
     private static final double MIN_RESISTANCE = 1e-4;
     private static final float WALL_CONTACT = 1e-3f;
+    /** L to N, pulls a dead line to 0 V (0.05 W at 230 V); otherwise the open connector switch shows half the voltage. */
+    private static final float WALL_BLEED = 1e6f;
     // Wall connector switches, set in buildWallConnector only (buildCircuit runs in the super constructor).
     private final OvervoltageGuard overvoltage = new OvervoltageGuard();
     private SwitchedWire wallLine;
@@ -95,6 +97,7 @@ public abstract class WallDeviceBlockEntity extends ElectricBlockEntity implemen
         boolean neutral = state.hasProperty(WallDeviceBlock.WALL_NEUTRAL) && state.getValue(WallDeviceBlock.WALL_NEUTRAL);
         wallLine = builder.connectSwitch(WALL_CONTACT, builder.terminalNode(t[0]), builder.terminalNode(block.wallConnector()), !neutral);
         wallNeutral = builder.connectSwitch(WALL_CONTACT, builder.terminalNode(t[1]), builder.terminalNode(block.wallConnector()), neutral);
+        builder.connect(WALL_BLEED, builder.terminalNode(t[0]), builder.terminalNode(t[1]));
     }
 
     public void setWallNeutral(boolean neutral) {

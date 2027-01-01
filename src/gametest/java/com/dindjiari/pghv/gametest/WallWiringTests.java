@@ -519,4 +519,30 @@ public class WallWiringTests {
             helper.succeed();
         });
     }
+
+    /** Outlet behind an open switch, nothing plugged in: no voltage shown. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 100)
+    public static void outletBehindOpenSwitchIsDead(GameTestHelper helper) {
+        wall(helper);
+        feed(helper);
+        BlockPos outlet = new BlockPos(9, 2, 4);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, SWITCH, PghvBlocks.WALL_SWITCH.get());
+        device(helper, outlet, PghvBlocks.OUTLET_EU.get());
+        helper.runAfterDelay(3, () -> {
+            feedWires(helper);
+            FakePlayer p = layer(helper, GameType.CREATIVE, 1);
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            PghvTestUtil.use(helper, p, SWITCH, OUT);
+            PghvTestUtil.use(helper, p, SWITCH, OUT);
+            PghvTestUtil.use(helper, p, outlet, OUT);
+        });
+        helper.runAfterDelay(60, () -> {
+            WallOutletBlockEntity o = helper.getBlockEntity(outlet);
+            helper.assertValueEqual(o.incomingCount(), 1, "outlet connected");
+            helper.assertValueEqual(WallOutletBlockEntity.status(o.portVoltage(0), o.nominal()), "dead",
+                    "outlet behind an open switch, " + o.portVoltage(0) + " V");
+            helper.succeed();
+        });
+    }
 }
