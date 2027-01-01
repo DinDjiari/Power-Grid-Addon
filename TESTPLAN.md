@@ -56,7 +56,7 @@ Bitte die Punkte der Reihe nach abhaken. Fehlerausgaben (Gradle oder `logs/lates
 
 ## 3c. Überhitzungsschutz (Messing-Lüfter + Servo + Datenkabel)
 Spezifikation: `docs/UEBERHITZUNGSSCHUTZ_SPEZIFIKATION.md`. Automatisch: `OverheatProtectionTests` (Hysterese, Spannungen, Schraubenschlüssel, Datenkabel, Ende-zu-Ende Servo + HV-Schalter).
-- [ ] Rezept: Kupferdraht + Eisendraht + Golddraht formlos → 1 Datenkabel; Item im Creative-Tab, Icon sichtbar
+- [ ] Rezept: Kupferdraht + Eisendraht + Golddraht + Redstone formlos → 1 Datenkabel; ohne Redstone → 2 blanke Erdkabel Kupfer/Eisen/Gold; Item im Creative-Tab, Icon sichtbar
 - [ ] Messing-Lüfter Teil 1 (von vorn unten rechts): Steckdose mit 3 Connectoren in allen 3 Slots und 4 Richtungen; Highlight/Name beim Anvisieren: „Servo +48 V“ (rot), „Servo −“ (blau), „Steuersignal“ (grün); Andesit-Lüfter ohne Steckdose
 - [ ] Datenkabel: Rechtsklick auf Messing-Lüfter → Meldung „Steckdose gewählt“, Item glänzt; Rechtsklick auf Servo → 3 Drähte (Kupfer/Eisen/Gold) hängen zwischen den richtigen Connectoren; 1 Datenkabel weg (Kreativ: nicht)
 - [ ] Über 16 Blöcke → Meldung „zu lang“, nichts verbraucht; Schleichen + Rechtsklick in die Luft bricht ab; Andesit-Lüfter → „nur Messing-Lüfter hat eine Steckdose“
