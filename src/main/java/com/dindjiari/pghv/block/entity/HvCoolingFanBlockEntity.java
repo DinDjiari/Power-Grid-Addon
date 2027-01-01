@@ -638,6 +638,11 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
         }
     }
 
+    /** Air current of a secondary cell (part 1..3). */
+    AirCurrent getPartAirCurrent(int part) {
+        return part == 0 ? airCurrent : partSources[part - 1].current;
+    }
+
     /** Air current source for one of the three secondary cells; everything but the position comes from the main BE. */
     private final class PartAirSource implements IAirCurrentSource {
         private final int part;

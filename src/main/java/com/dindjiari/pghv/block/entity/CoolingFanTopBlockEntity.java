@@ -26,6 +26,7 @@ import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -39,7 +40,7 @@ import java.util.List;
  * rotation speed controller. The value is stored in the main part (HvCoolingFanBlockEntity) and mirrored here.
  * Brass fan: the same box sets the target temperature (40..160 degC); the mode follows the block variant.
  */
-public class CoolingFanTopBlockEntity extends SmartBlockEntity {
+public class CoolingFanTopBlockEntity extends SmartBlockEntity implements FanAirCell {
     // Set in addBehaviours (super constructor) - no initializer.
     private TopSpeedBehaviour speed;
 
@@ -58,11 +59,12 @@ public class CoolingFanTopBlockEntity extends SmartBlockEntity {
 
     @Nullable
     public HvCoolingFanBlockEntity getMain() {
-        BlockState state = getBlockState();
-        if (level == null || !(state.getBlock() instanceof HvCoolingFanBlock))
-            return null;
-        BlockPos main = HvCoolingFanBlock.mainPos(worldPosition, state);
-        return level.getBlockEntity(main) instanceof HvCoolingFanBlockEntity be ? be : null;
+        return FanAirCell.mainOf(this);
+    }
+
+    @Override
+    public BlockEntity self() {
+        return this;
     }
 
     @Override

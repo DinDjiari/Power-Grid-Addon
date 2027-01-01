@@ -35,7 +35,7 @@ Bitte die Punkte der Reihe nach abhaken. Fehlerausgaben (Gradle oder `logs/lates
 - [ ] Wertebox/Menü wie Creates Rotation Speed Controller, aber in %: 0..100 % in 1-%-Schritten (Board mit 10er-Marken), Standard 100 %, Wertefeld oben mittig auf dem Lüfter (beide oberen Hälften anklickbar); weniger Prozent = weniger Leistung (R = 192 Ω / s²)
 - [ ] Goggles: Drehzahl, Spannung/Leistung, "Kühlt: Trafo, NN °C" bzw. "Kein Trafo"
 - [ ] Am Standard-Medium-Trafo (original Textur) vor/hinter die große Fläche setzen: Temperatur sinkt bei Last schneller als ohne Lüfter; zwei Lüfter (vorne+hinten) kühlen additiv
-- [ ] Luftstrom: Spieler/Mobs/Items vor dem Lüfter werden in Blickrichtung weggeblasen, Stärke folgt der Drehzahl; ohne Strom kein Wind
+- [ ] Luftstrom: Spieler/Mobs/Items vor dem Lüfter werden in Blickrichtung weggeblasen, Stärke folgt der Drehzahl; ohne Strom kein Wind; Luftpartikel kommen aus allen vier Feldern
 - [ ] Welt speichern/laden: Drehzahl und Position (Slot) bleiben erhalten
 
 ## 3b. Erdkabel (Mehrleiter)

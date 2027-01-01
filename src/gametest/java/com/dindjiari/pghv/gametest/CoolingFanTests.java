@@ -18,6 +18,7 @@ package com.dindjiari.pghv.gametest;
 import com.dindjiari.pghv.Pghv;
 import com.dindjiari.pghv.block.HvCoolingFanBlock;
 import com.dindjiari.pghv.block.entity.HvCoolingFanBlockEntity;
+import com.dindjiari.pghv.registry.PghvBlockEntities;
 import com.dindjiari.pghv.registry.PghvBlocks;
 import com.dindjiari.pghv.registry.PghvItems;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
@@ -86,8 +87,11 @@ public class CoolingFanTests {
             helper.assertValueEqual(state.getValue(HvCoolingFanBlock.FACING), facing, "facing of part " + part);
             helper.assertValueEqual(state.getValue(HvCoolingFanBlock.PART), part, "part index at " + cell);
             helper.assertValueEqual(state.getValue(HvCoolingFanBlock.SLOT), slot, "slot of part " + part);
-            boolean hasBe = helper.getLevel().getBlockEntity(helper.absolutePos(cell)) != null;
-            helper.assertValueEqual(hasBe, part != 1, "block entity on part 0 (main) and parts 2/3 (value box on top), none on part 1 (part " + part + ")");
+            net.minecraft.world.level.block.entity.BlockEntity be = helper.getLevel().getBlockEntity(helper.absolutePos(cell));
+            net.minecraft.world.level.block.entity.BlockEntityType<?> expected = part == 0 ? PghvBlockEntities.COOLING_FAN.get()
+                    : part == 1 ? PghvBlockEntities.COOLING_FAN_PART.get() : PghvBlockEntities.COOLING_FAN_TOP.get();
+            helper.assertTrue(be != null && be.getType() == expected,
+                    "main block entity on part 0, air cell on part 1, value box on parts 2/3 (part " + part + " has " + be + ")");
         }
         return helper.getBlockState(main);
     }

@@ -25,6 +25,7 @@ import com.simibubi.create.foundation.block.IBE;
 import com.dindjiari.pghv.block.entity.HvCoolingFanBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.dindjiari.pghv.block.entity.CoolingFanPartBlockEntity;
 import com.dindjiari.pghv.block.entity.CoolingFanTopBlockEntity;
 import com.dindjiari.pghv.registry.PghvBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -534,7 +535,7 @@ public class HvCoolingFanBlock extends ElectricBlock
         if (part >= 2) // upper cells carry the speed value box on top of the fan
             return new CoolingFanTopBlockEntity(brass ? PghvBlockEntities.BRASS_COOLING_FAN_TOP.get()
                     : PghvBlockEntities.COOLING_FAN_TOP.get(), pos, state);
-        return null;
+        return new CoolingFanPartBlockEntity(PghvBlockEntities.COOLING_FAN_PART.get(), pos, state);
     }
 
     /** Ticks both the main block entity and the value-box block entities of the upper cells. */

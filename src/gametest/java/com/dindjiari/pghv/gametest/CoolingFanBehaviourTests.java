@@ -116,6 +116,30 @@ public class CoolingFanBehaviourTests {
         });
     }
 
+    /** Create's air particles look up their source at the cell they start from; without one they vanish at once. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)
+    public static void fanCellsAreAirSources(GameTestHelper helper) {
+        poweredFan(helper);
+        helper.runAfterDelay(60, () -> {
+            java.util.Set<Object> currents = new java.util.HashSet<>();
+            for (int part = 0; part < 4; ++part) {
+                BlockPos cell = helper.absolutePos(HvCoolingFanBlock.cellOf(MAIN, FACING, part));
+                if (!(helper.getLevel().getBlockEntity(cell) instanceof com.simibubi.create.content.kinetics.fan.IAirCurrentSource source)) {
+                    helper.fail("part " + part + " is no air source");
+                    return;
+                }
+                helper.assertFalse(source.isSourceRemoved(), "part " + part + " source alive");
+                helper.assertValueEqual(source.getAirCurrentPos(), cell, "air starts at part " + part);
+                helper.assertValueEqual(source.getAirFlowDirection(), FACING, "flow direction of part " + part);
+                helper.assertTrue(source.getAirCurrent() != null && source.getAirCurrent().bounds
+                        .contains(net.minecraft.world.phys.Vec3.atCenterOf(cell.relative(FACING))), "current in front of part " + part);
+                currents.add(source.getAirCurrent());
+            }
+            helper.assertValueEqual(currents.size(), 4, "one current per cell");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)
     public static void fanTopValueBoxForwardsSpeed(GameTestHelper helper) {
         poweredFan(helper);
