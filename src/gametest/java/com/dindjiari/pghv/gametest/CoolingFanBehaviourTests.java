@@ -24,9 +24,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -147,6 +149,64 @@ public class CoolingFanBehaviourTests {
             helper.assertValueEqual(fan.getFanFraction(), 0f, "unpowered fan fraction");
             double moved = Math.abs(helper.findOneEntity(EntityType.PIG).getZ() - z0[0]);
             helper.assertTrue(moved < 0.2, "unpowered fan must not blow, moved " + moved);
+            helper.succeed();
+        });
+    }
+
+    /** Free-standing fan without wires whose saved state says "100 %" (saved while coasting, /clone, pick block with NBT). */
+    private static void loadRunningFan(GameTestHelper helper, BlockPos main, Item item) {
+        FakePlayer player = PghvTestUtil.player(helper, GameType.SURVIVAL, main.relative(FACING, 3));
+        player.setYRot(FACING.getOpposite().toYRot());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+        PghvTestUtil.use(helper, player, main.below(), Direction.UP);
+        helper.runAfterDelay(5, () -> {
+            HvCoolingFanBlockEntity fan = helper.getBlockEntity(main);
+            CompoundTag tag = fan.saveWithFullMetadata(helper.getLevel().registryAccess());
+            tag.putInt("FanSteps", 100);
+            fan.loadWithComponents(tag, helper.getLevel().registryAccess());
+            helper.assertValueEqual(fan.getFanFraction(), 1f, "fan fraction right after loading");
+        });
+    }
+
+    /** A fan that is not connected to anything must stop, whatever speed was saved. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 300)
+    public static void unconnectedFanStopsAfterLoad(GameTestHelper helper) {
+        PghvTestUtil.floor(helper);
+        BlockPos andesite = new BlockPos(4, 1, 3);
+        BlockPos brass = new BlockPos(11, 1, 3);
+        loadRunningFan(helper, andesite, PghvItems.COOLING_FAN.get());
+        loadRunningFan(helper, brass, PghvItems.BRASS_COOLING_FAN.get());
+        helper.runAfterDelay(200, () -> {
+            for (BlockPos main : new BlockPos[] { andesite, brass }) {
+                HvCoolingFanBlockEntity fan = helper.getBlockEntity(main);
+                helper.assertValueEqual(fan.getFanFraction(), 0f, "fraction of the unconnected fan at " + main);
+                helper.assertValueEqual(fan.getSpeed(), 0f, "air flow of the unconnected fan at " + main);
+            }
+            helper.succeed();
+        });
+    }
+
+    /** Wires are entities and may load a little later than the fan: a connected fan must not slow down meanwhile. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 300)
+    public static void connectedFanKeepsSpeedAfterLoad(GameTestHelper helper) {
+        PghvTestUtil.floor(helper);
+        loadRunningFan(helper, MAIN, PghvItems.COOLING_FAN.get());
+        helper.runAfterDelay(25, () -> {
+            PghvTestUtil.voltageSource(helper, SOURCE, HvCoolingFanBlockEntity.RATED_VOLTAGE);
+            PghvTestUtil.wire(helper, SOURCE, 0, MAIN, 0, 0.01f);
+            PghvTestUtil.wire(helper, SOURCE, 1, MAIN, 1, 0.01f);
+        });
+        for (int t = 6; t < 120; ++t) {
+            // Until the wires are back: full speed. Then Power Grid needs two ticks to solve the new network (0.9 * 0.9).
+            float min = t < 25 ? 1.0f : 0.8f;
+            helper.runAfterDelay(t, () -> {
+                HvCoolingFanBlockEntity fan = helper.getBlockEntity(MAIN);
+                helper.assertTrue(fan.getFanFraction() >= min, "fan slowed down to " + fan.getFanFraction() + " after loading");
+            });
+        }
+        helper.runAfterDelay(125, () -> {
+            HvCoolingFanBlockEntity fan = helper.getBlockEntity(MAIN);
+            PghvTestUtil.assertNear(helper, fan.getFanFraction(), 1.0, 0.03, "speed with the wires back");
             helper.succeed();
         });
     }

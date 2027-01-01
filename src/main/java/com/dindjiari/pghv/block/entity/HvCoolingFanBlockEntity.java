@@ -192,6 +192,10 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
     private float fanSmooth;
     private int coolingTimer;
     private float lastTarget;
+    /** Ticks in a row without an electrical network; from NO_NETWORK_LIMIT on the fan counts as not connected. */
+    private int noNetworkTicks;
+    /** Grace time: wires are entities and load after the fan, Power Grid also pauses circuits of inactive chunks. */
+    private static final int NO_NETWORK_LIMIT = 40;
 
     // Synchronised (0..FAN_MAX_STEPS)
     private int fanSteps;
@@ -475,6 +479,12 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
         }
 
         float target = lastTarget;
+        if (fanWire != null && fanWire.getNetwork() != null)
+            noNetworkTicks = 0;
+        else if (noNetworkTicks < NO_NETWORK_LIMIT)
+            ++noNetworkTicks;
+        else
+            target = lastTarget = 0.0f; // nothing connected: never converges, would keep the saved speed forever
         if (fanWire != null && fanWire.isConverged()) {
             double p = Math.abs(fanWire.power());
             target = Double.isFinite(p) ? (float) Math.sqrt(p / RATED_POWER) : 0.0f;
