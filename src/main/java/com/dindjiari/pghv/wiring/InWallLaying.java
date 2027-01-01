@@ -100,7 +100,7 @@ public final class InWallLaying {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        if (!isWire(stack))
+        if (!isWire(stack) || event.getEntity().isSpectator()) // the event also fires for spectators
             return;
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
@@ -157,7 +157,7 @@ public final class InWallLaying {
     /** Right-click with an empty hand on the wall connector of a wall device switches it between L and N. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickWallConnector(PlayerInteractEvent.RightClickBlock event) {
-        if (!event.getItemStack().isEmpty() || event.getEntity().isShiftKeyDown())
+        if (!event.getItemStack().isEmpty() || event.getEntity().isShiftKeyDown() || event.getEntity().isSpectator())
             return;
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
@@ -309,7 +309,7 @@ public final class InWallLaying {
             stack = player.getOffhandItem();
             t = laying(stack);
         }
-        if (t == null)
+        if (t == null || player.isSpectator())
             return;
         ServerLevel level = player.serverLevel();
         // Same reach as a normal click: the client sends the block under the crosshair.

@@ -501,4 +501,22 @@ public class WallWiringTests {
             helper.succeed();
         });
     }
+
+    /** Spectators change nothing: wall connector stays, no cable is started. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void spectatorCannotSwitchConnectorOrLay(GameTestHelper helper) {
+        wall(helper);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        helper.runAfterDelay(2, () -> {
+            FakePlayer p = PghvTestUtil.player(helper, GameType.SPECTATOR, BOX.relative(OUT, 2));
+            BlockPos abs = helper.absolutePos(BOX);
+            p.gameMode.useItemOn(p, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atLowerCornerOf(abs).add(0.5, 1 / 16.0, 14 / 16.0), OUT, abs, false));
+            helper.assertFalse(helper.getBlockState(BOX).getValue(WallDeviceBlock.WALL_NEUTRAL), "connector switched by a spectator");
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wire(), 8));
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            helper.assertTrue(InWallLaying.laying(p.getMainHandItem()) == null, "cable started by a spectator");
+            helper.succeed();
+        });
+    }
 }
