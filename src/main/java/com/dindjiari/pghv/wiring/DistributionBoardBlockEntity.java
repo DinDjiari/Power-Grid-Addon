@@ -440,9 +440,13 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
     // ---- bus between neighbouring blocks ----
 
     private void maintainBus() {
-        Direction facing = getBlockState().getValue(DistributionBoardBlock.HORIZONTAL_FACING);
-        busUp = maintain(busUp, getBlockState().getValue(DistributionBoardBlock.UP) ? worldPosition.above() : null);
-        busRight = maintain(busRight, getBlockState().getValue(DistributionBoardBlock.RIGHT)
+        // From the level: after /setblock the cached state lacks the connections BoardStructure set while placing.
+        BlockState state = level.getBlockState(worldPosition);
+        if (!(state.getBlock() instanceof DistributionBoardBlock))
+            return;
+        Direction facing = state.getValue(DistributionBoardBlock.HORIZONTAL_FACING);
+        busUp = maintain(busUp, state.getValue(DistributionBoardBlock.UP) ? worldPosition.above() : null);
+        busRight = maintain(busRight, state.getValue(DistributionBoardBlock.RIGHT)
                 ? worldPosition.relative(BoardStructure.right(facing)) : null);
     }
 

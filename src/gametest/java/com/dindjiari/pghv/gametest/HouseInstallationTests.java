@@ -342,4 +342,22 @@ public class HouseInstallationTests {
             helper.succeed();
         });
     }
+
+    /** Lower block set after the upper one without a player (/setblock): both share the bus. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 100)
+    public static void boardBusWorksAfterSetblock(GameTestHelper helper) {
+        wall(helper);
+        PghvTestUtil.voltageSource(helper, SOURCE, 230f);
+        device(helper, BOARD, PghvBlocks.DISTRIBUTION_BOARD.get());
+        device(helper, BOARD_LOW, PghvBlocks.DISTRIBUTION_BOARD.get());
+        helper.runAfterDelay(3, () -> {
+            PghvTestUtil.wire(helper, SOURCE, 0, BOARD, 0, 0.01f);
+            PghvTestUtil.wire(helper, SOURCE, 1, BOARD, 1, 0.01f);
+        });
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(volts(helper, BOARD, 2, 3) > 200, "230 V in the upper block, is " + volts(helper, BOARD, 2, 3));
+            helper.assertTrue(volts(helper, BOARD_LOW, 2, 3) > 200, "230 V in the lower block, is " + volts(helper, BOARD_LOW, 2, 3));
+            helper.succeed();
+        });
+    }
 }
