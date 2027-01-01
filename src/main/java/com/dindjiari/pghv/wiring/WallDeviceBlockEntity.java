@@ -255,12 +255,31 @@ public abstract class WallDeviceBlockEntity extends ElectricBlockEntity implemen
         if (timer % 10 == 0) {
             for (InWallCable c : owned) {
                 ElectricWire[] w = built.get(c);
+                if (w != null && (!level.isLoaded(c.b()) || !endpointValid(level, c.b(), c.portB()) || !attached(c, w))) {
+                    dropWires(c);
+                    w = null;
+                }
                 if (w == null)
                     tryBuild(c);
-                else if (!level.isLoaded(c.b()) || !endpointValid(level, c.b(), c.portB()))
-                    dropWires(c);
             }
         }
+    }
+
+    private boolean attached(InWallCable c, ElectricWire[] w) {
+        int[] ta = terminals(level, worldPosition, c.portA());
+        int[] tb = terminals(level, c.b(), c.portB());
+        for (int i = 0; i < 2; ++i)
+            if (!attached(level, w[i], new BlockWireEndpoint(worldPosition, ta[i]), new BlockWireEndpoint(c.b(), tb[i])))
+                return false;
+        return true;
+    }
+
+    /**
+     * True if the wire still hangs on the current nodes of its ends. A block that was replaced or whose circuit Power
+     * Grid rebuilt (contactor, circuit board) has new nodes; the old wire is dead then.
+     */
+    protected static boolean attached(Level level, ElectricWire wire, BlockWireEndpoint a, BlockWireEndpoint b) {
+        return wire.getNode1() == a.getNode(level) && wire.getNode2() == b.getNode(level);
     }
 
     private void tryBuild(InWallCable c) {

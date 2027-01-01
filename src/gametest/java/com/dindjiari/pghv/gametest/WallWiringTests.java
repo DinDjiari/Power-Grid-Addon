@@ -44,8 +44,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.patryk3211.powergrid.collections.ModdedBlocks;
 import org.patryk3211.powergrid.collections.ModdedDataComponents;
+import org.patryk3211.powergrid.electricity.base.ElectricBlockEntity;
 import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
+import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
 
 /**
  * In-wall installation: devices, laying with waypoints, switch function, auto route, outlet voltage, removal, reload.
@@ -378,5 +381,52 @@ public class WallWiringTests {
             helper.assertValueEqual(box.getOwned().size(), 0, "in-wall cables");
             helper.succeed();
         });
+    }
+
+    private static double volts(GameTestHelper helper, BlockPos pos, int a, int b) {
+        var na = new BlockWireEndpoint(helper.absolutePos(pos), a).getNode(helper.getLevel());
+        var nb = new BlockWireEndpoint(helper.absolutePos(pos), b).getNode(helper.getLevel());
+        return Math.abs(na.getVoltage() - nb.getVoltage());
+    }
+
+    /** Box (230 V) -> in-wall cable -> Power Grid light fixture; change at tick 31, voltage must be back at tick 70. */
+    private static void targetChange(GameTestHelper helper, Runnable change) {
+        wall(helper);
+        feed(helper);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        helper.setBlock(FIXTURE, ModdedBlocks.LIGHT_FIXTURE.getDefaultState());
+        helper.runAfterDelay(3, () -> {
+            feedWires(helper);
+            FakePlayer p = layer(helper, GameType.CREATIVE, 1);
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            PghvTestUtil.use(helper, p, FIXTURE, OUT);
+        });
+        helper.runAfterDelay(31, () -> {
+            helper.assertTrue(volts(helper, FIXTURE, 0, 1) > 200, "230 V before the change, is " + volts(helper, FIXTURE, 0, 1));
+            change.run();
+        });
+        helper.runAfterDelay(70, () -> {
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 1, "cable still there");
+            helper.assertTrue(volts(helper, FIXTURE, 0, 1) > 200, "230 V after the change, is " + volts(helper, FIXTURE, 0, 1));
+            helper.succeed();
+        });
+    }
+
+    private static final BlockPos FIXTURE = new BlockPos(10, 2, 4);
+
+    /** Target broken and placed again at once (before the cable checks its end): the cable reconnects. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 120)
+    public static void cableReconnectsToReplacedTarget(GameTestHelper helper) {
+        targetChange(helper, () -> {
+            helper.destroyBlock(FIXTURE);
+            helper.setBlock(FIXTURE, ModdedBlocks.LIGHT_FIXTURE.getDefaultState());
+        });
+    }
+
+    /** Power Grid rebuilds the target's circuit with new nodes (contactor pulled in by its neighbour, circuit board). */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 120)
+    public static void cableReconnectsAfterCircuitRebuild(GameTestHelper helper) {
+        targetChange(helper, () -> ((ElectricBlockEntity) helper.getBlockEntity(FIXTURE)).getElectricBehaviour().rebuildCircuit(true));
     }
 }

@@ -43,6 +43,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
+import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
 
 /**
  * House installation: house connection box (main switch) -> in-wall -> distribution board (fuses, RCD, main switch,
@@ -225,6 +226,35 @@ public class HouseInstallationTests {
             helper.assertTrue(c.energyWh() > expected * 0.6 && c.energyWh() < expected * 1.3,
                     "energy about " + expected + " Wh, is " + c.energyWh());
             helper.assertTrue(c.monthWh() > 0, "month counter runs");
+            helper.succeed();
+        });
+    }
+
+    private static double volts(GameTestHelper helper, BlockPos pos, int a, int b) {
+        var na = new BlockWireEndpoint(helper.absolutePos(pos), a).getNode(helper.getLevel());
+        var nb = new BlockWireEndpoint(helper.absolutePos(pos), b).getNode(helper.getLevel());
+        return Math.abs(na.getVoltage() - nb.getVoltage());
+    }
+
+    /** Right block of the board replaced at once: the bus from the (unchanged) controller reconnects. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 120)
+    public static void boardBusReconnectsToReplacedBlock(GameTestHelper helper) {
+        BlockPos right = BOARD.west();
+        wall(helper);
+        PghvTestUtil.voltageSource(helper, SOURCE, 230f);
+        device(helper, BOARD, PghvBlocks.DISTRIBUTION_BOARD.get());
+        device(helper, right, PghvBlocks.DISTRIBUTION_BOARD.get());
+        helper.runAfterDelay(3, () -> {
+            PghvTestUtil.wire(helper, SOURCE, 0, BOARD, 0, 0.01f);
+            PghvTestUtil.wire(helper, SOURCE, 1, BOARD, 1, 0.01f);
+        });
+        helper.runAfterDelay(31, () -> {
+            helper.assertTrue(volts(helper, right, 2, 3) > 200, "230 V in the right block, is " + volts(helper, right, 2, 3));
+            helper.destroyBlock(right);
+            device(helper, right, PghvBlocks.DISTRIBUTION_BOARD.get());
+        });
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(volts(helper, right, 2, 3) > 200, "230 V in the replaced block, is " + volts(helper, right, 2, 3));
             helper.succeed();
         });
     }

@@ -432,8 +432,14 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
             drop(wires);
             return null;
         }
-        if (wires != null)
-            return wires;
+        if (wires != null) {
+            boolean attached = true;
+            for (int t = 0; t < 4; ++t)
+                attached &= attached(level, wires[t], new BlockWireEndpoint(worldPosition, t), new BlockWireEndpoint(other, t));
+            if (attached)
+                return wires;
+            drop(wires);
+        }
         ElectricWire[] w = new ElectricWire[4];
         try {
             for (int t = 0; t < 4; ++t) {
