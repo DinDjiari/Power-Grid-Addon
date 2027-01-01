@@ -81,8 +81,8 @@ wahrscheinlichsten Compile-/Laufzeitfehler:
 - GameTest Ende-zu-Ende: `HvSwitchBlockEntity` startet mit Stange 0 = offen (`isClosed()` = Stange > 0,9); Test ist deshalb richtungsneutral. `HorizontalKineticBlock.HORIZONTAL_FACING`, `HvSwitchBlock.PART`, `ServoBlock.FACING`, `ModdedBlocks.SERVO/HV_SWITCH` aus den Quellen.
 
 ## Nachtrag Messing-Tint
-- Messing-Lüfter: Create-Texturen fan_casing/fan_blades per `tintindex` 0 + BlockColor/ItemColor (PghvColors.BRASS_TINT) eingefärbt;
-  Rotor im BER per `SuperByteBuffer.color(r, g, b, a)` (wie Power Grids LightFixtureRenderer). Farbton im Spiel prüfen.
+- Überholt seit dem neuen Aussehen (2027-01): Der Messing-Lüfter hat eigene Texturen (`fan_brass`, `fan_brass_rotor`),
+  die Einfärbung (PghvColors.BRASS_TINT) ist entfernt.
 
 ## Nachtrag Ponder-Szenen (Ponder 1.0.82, ungeprüft ohne Build)
 - Plugin `PghvPonderPlugin implements PonderPlugin` (getModId/registerScenes/registerTags), angemeldet mit `PonderIndex.addPlugin(...)` in `PghvClient.onClientSetup` per `event.enqueueWork` (Dist.CLIENT). Ponder ruft `PonderIndex.registerAll()` erst bei `FMLLoadCompleteEvent` (PonderClient.modLoadCompleted) – Client-Setup liegt davor. Power Grid meldet sich im Konstruktor an.

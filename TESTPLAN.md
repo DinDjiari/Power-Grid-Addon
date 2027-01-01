@@ -79,7 +79,7 @@ Spezifikation: `docs/UEBERHITZUNGSSCHUTZ_SPEZIFIKATION.md`. Automatisch: `Overhe
 - [ ] Log: keine Fehler zu `pghv:ponder/*.nbt` oder fehlenden Lang-Keys
 
 ## 4. Texturen und Optik
-- [ ] Lüfter: Creates Lüftertextur auf 2×2 vergrößert (Create-Texturen laden, kein lila-schwarz), 2 kleine Keramik-Connectoren unten links (Polarität per Highlight), durchsichtig; Standard-Trafo behält seine Originaltextur
+- [ ] Lüfter: eigenes Aussehen in Andesit bzw. Messing (Texturen laden, kein lila-schwarz), 2 kleine Keramik-Connectoren unten links (Polarität per Highlight), durchsichtig; Standard-Trafo behält seine Originaltextur
 - [ ] Lüfter bläst aus allen 4 Zellen (Entity vor jeder Zelle wird weggeschoben)
 - [ ] Gauge-Skala lesbar
 - [ ] Lichtwert des Rotors passt zur Umgebung

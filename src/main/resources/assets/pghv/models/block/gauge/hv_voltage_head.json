@@ -1,6 +1,20 @@
 {
-  "parent": "powergrid:block/gauge/voltage_head",
-  "textures": {
-    "2": "pghv:block/hv_voltmeter"
-  }
+  "credit": "pghv, eigenes Modell und eigene Textur (tools/textures/make_fan_models.py)",
+  "textures": {"2": "pghv:block/hv_voltmeter", "particle": "pghv:block/hv_voltmeter"},
+  "elements": [
+    {"name": "messingring_0", "from": [13.2, 13, 5.5147], "to": [16, 14, 10.4853], "faces": {"east": {"uv": [6.255, 4.505, 7.495, 4.745], "texture": "#2"}, "west": {"uv": [12.255, 4.505, 13.495, 4.745], "texture": "#2"}, "up": {"uv": [10.255, 3.505, 11.495, 4.245], "rotation": 90, "texture": "#2"}, "down": {"uv": [12.255, 4.505, 13.495, 4.745], "rotation": 90, "texture": "#2"}}},
+    {"name": "messingring_1", "from": [13.23, 13, 5.5147], "to": [15.97, 14, 10.4853], "rotation": {"angle": -45, "axis": "x", "origin": [0, 8, 8]}, "faces": {"east": {"uv": [7.505, 4.505, 8.745, 4.745], "texture": "#2"}, "west": {"uv": [12.255, 4.505, 13.495, 4.745], "texture": "#2"}, "up": {"uv": [10.255, 3.505, 11.495, 4.245], "rotation": 90, "texture": "#2"}, "down": {"uv": [12.255, 4.505, 13.495, 4.745], "rotation": 90, "texture": "#2"}}},
+    {"name": "messingring_2", "from": [13.2, 5.5147, 2], "to": [16, 10.4853, 3], "faces": {"east": {"uv": [5.005, 4.505, 6.245, 4.745], "rotation": 90, "texture": "#2"}, "west": {"uv": [12.255, 4.505, 13.495, 4.745], "rotation": 90, "texture": "#2"}, "north": {"uv": [11.495, 4.245, 10.255, 3.505], "rotation": 90, "texture": "#2"}, "south": {"uv": [12.255, 4.505, 13.495, 4.745], "rotation": 90, "texture": "#2"}}},
+    {"name": "messingring_3", "from": [13.23, 5.5147, 2], "to": [15.97, 10.4853, 3], "rotation": {"angle": -45, "axis": "x", "origin": [0, 8, 8]}, "faces": {"east": {"uv": [5.005, 4.505, 6.245, 4.745], "rotation": 90, "texture": "#2"}, "west": {"uv": [12.255, 4.505, 13.495, 4.745], "rotation": 90, "texture": "#2"}, "north": {"uv": [11.495, 4.245, 10.255, 3.505], "rotation": 90, "texture": "#2"}, "south": {"uv": [12.255, 4.505, 13.495, 4.745], "rotation": 90, "texture": "#2"}}},
+    {"name": "messingring_4", "from": [13.2, 2, 5.5147], "to": [16, 3, 10.4853], "faces": {"east": {"uv": [6.245, 4.745, 5.005, 4.505], "texture": "#2"}, "west": {"uv": [13.495, 4.745, 12.255, 4.505], "texture": "#2"}, "down": {"uv": [10.255, 3.505, 11.495, 4.245], "rotation": 90, "texture": "#2"}, "up": {"uv": [12.255, 4.505, 13.495, 4.745], "rotation": 90, "texture": "#2"}}},
+    {"name": "messingring_5", "from": [13.23, 2, 5.5147], "to": [15.97, 3, 10.4853], "rotation": {"angle": -45, "axis": "x", "origin": [0, 8, 8]}, "faces": {"east": {"uv": [8.745, 4.745, 7.505, 4.505], "texture": "#2"}, "west": {"uv": [13.495, 4.745, 12.255, 4.505], "texture": "#2"}, "down": {"uv": [10.255, 3.505, 11.495, 4.245], "rotation": 90, "texture": "#2"}, "up": {"uv": [12.255, 4.505, 13.495, 4.745], "rotation": 90, "texture": "#2"}}},
+    {"name": "messingring_6", "from": [13.2, 5.5147, 13], "to": [16, 10.4853, 14], "faces": {"east": {"uv": [7.495, 4.745, 6.255, 4.505], "rotation": 90, "texture": "#2"}, "west": {"uv": [13.495, 4.745, 12.255, 4.505], "rotation": 90, "texture": "#2"}, "south": {"uv": [10.255, 3.505, 11.495, 4.245], "rotation": 90, "texture": "#2"}, "north": {"uv": [13.495, 4.745, 12.255, 4.505], "rotation": 90, "texture": "#2"}}},
+    {"name": "messingring_7", "from": [13.23, 5.5147, 13], "to": [15.97, 10.4853, 14], "rotation": {"angle": -45, "axis": "x", "origin": [0, 8, 8]}, "faces": {"east": {"uv": [7.495, 4.745, 6.255, 4.505], "rotation": 90, "texture": "#2"}, "west": {"uv": [13.495, 4.745, 12.255, 4.505], "rotation": 90, "texture": "#2"}, "south": {"uv": [10.255, 3.505, 11.495, 4.245], "rotation": 90, "texture": "#2"}, "north": {"uv": [13.495, 4.745, 12.255, 4.505], "rotation": 90, "texture": "#2"}}},
+    {"name": "zifferblatt_m", "from": [15, 5, 3], "to": [15.2, 11, 13], "faces": {"east": {"uv": [4.255, 0.505, 6.745, 1.995], "texture": "#2"}}},
+    {"name": "zifferblatt_o1", "from": [15, 11, 3.7], "to": [15.2, 12, 12.3], "faces": {"east": {"uv": [4.43, 0.255, 6.57, 0.495], "texture": "#2"}}},
+    {"name": "zifferblatt_o2", "from": [15, 12, 4.7], "to": [15.2, 13, 11.3], "faces": {"east": {"uv": [4.68, 0.005, 6.32, 0.245], "texture": "#2"}}},
+    {"name": "zifferblatt_u1", "from": [15, 4, 3.7], "to": [15.2, 5, 12.3], "faces": {"east": {"uv": [4.43, 2.005, 6.57, 2.245], "texture": "#2"}}},
+    {"name": "zifferblatt_u2", "from": [15, 3, 4.7], "to": [15.2, 4, 11.3], "faces": {"east": {"uv": [4.68, 2.255, 6.32, 2.495], "texture": "#2"}}},
+    {"name": "zeigernabe", "from": [15.2, 5, 5], "to": [16.5, 6.5, 6.5], "faces": {"east": {"uv": [10.255, 4.505, 10.745, 4.995], "texture": "#2"}, "up": {"uv": [1.505, 5.005, 1.995, 5.245], "texture": "#2"}, "down": {"uv": [1.505, 5.005, 1.995, 5.245], "texture": "#2"}, "north": {"uv": [1.505, 5.005, 1.995, 5.245], "texture": "#2"}, "south": {"uv": [1.505, 5.005, 1.995, 5.245], "texture": "#2"}}}
+  ]
 }

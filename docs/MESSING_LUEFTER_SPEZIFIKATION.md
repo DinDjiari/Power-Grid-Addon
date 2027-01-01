@@ -37,9 +37,7 @@ Ergebnis: 1× `pghv:brass_cooling_fan`.
   bei kaltem Trafo), Rotor-Animation ×2, Kühlwirkung ×2 gegenüber Andesit.
 
 ## Aussehen (Assets)
-- Wie der Andesit-Lüfter (Create-Encased-Fan auf 2×2 vergrößert), aber in **Messing**:
-  Seiten/Rahmen über Create-Texturen referenzieren (z. B. `create:block/brass_casing`), Gitter und ggf. Flügel als
-  **eigene** Pixel-Art im Create-Messing-Stil (Create-Assets sind All Rights Reserved – nichts kopieren, nur referenzieren
-  oder selbst zeichnen). Pins: dieselben kleinen Power-Grid-Keramik-Connectoren unten links.
+- Eigenes Modell und eigene Texturen in Messing und Kupfer (`fan_brass`, `fan_brass_rotor`), siehe
+  `docs/DESIGN_SPEZIFIKATION.md`. Pins: dieselben kleinen Power-Grid-Keramik-Connectoren unten links.
 - Dateien: `blockstates/brass_cooling_fan.json` (48 Varianten wie cooling_fan), `models/block/brass_cooling_fan/part{p}_slot{s}.json`,
   optional `models/block/brass_cooling_fan/rotor.json`, `models/item/brass_cooling_fan.json`, Texturen unter `textures/block/`.
