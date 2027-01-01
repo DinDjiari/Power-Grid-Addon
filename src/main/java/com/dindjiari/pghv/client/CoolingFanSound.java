@@ -27,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -37,7 +38,8 @@ import java.util.WeakHashMap;
  * in and out below rel 0.25. Positioned in the middle of the 2 x 2 fan.
  */
 public class CoolingFanSound extends AbstractTickableSoundInstance {
-    private static final Map<HvCoolingFanBlockEntity, CoolingFanSound> PLAYING = new WeakHashMap<>();
+    /** The sound refers to its fan, so the value must be weak too; the sound engine holds playing sounds. */
+    private static final Map<HvCoolingFanBlockEntity, WeakReference<CoolingFanSound>> PLAYING = new WeakHashMap<>();
 
     private final HvCoolingFanBlockEntity fan;
 
@@ -59,13 +61,14 @@ public class CoolingFanSound extends AbstractTickableSoundInstance {
 
     /** Called every client tick by the fan. Starts the loop when the rotor turns. */
     public static void tick(HvCoolingFanBlockEntity fan) {
-        CoolingFanSound s = PLAYING.get(fan);
+        WeakReference<CoolingFanSound> ref = PLAYING.get(fan);
+        CoolingFanSound s = ref == null ? null : ref.get();
         if (s != null && !s.isStopped() && Minecraft.getInstance().getSoundManager().isActive(s))
             return;
         if (fan.getRotorRelativeSpeed() < 0.02f)
             return;
         s = new CoolingFanSound(fan);
-        PLAYING.put(fan, s);
+        PLAYING.put(fan, new WeakReference<>(s));
         Minecraft.getInstance().getSoundManager().play(s);
     }
 
