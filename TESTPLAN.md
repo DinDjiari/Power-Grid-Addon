@@ -114,5 +114,5 @@ Spezifikation: `docs/UEBERHITZUNGSSCHUTZ_SPEZIFIKATION.md`. Automatisch: `Overhe
 - [ ] 110 kV: Bogen schon bei 5 Blöcken. Unter 10 kV passiert nichts.
 - [ ] Erdungsstab oder Blitzableiter neben den Trafo stellen: Bogen springt in den Stab, niemand wird verletzt.
 - [ ] Mauer oder Glas zwischen Anschluss und Spieler: kein Bogen.
-- [ ] Kleiner Trafo verhält sich gleich. Kreativmodus: Bogen sichtbar, kein Schaden.
+- [ ] Kreativmodus: Bogen sichtbar, kein Schaden. (Der kleine Trafo brennt schon ab etwa 7 kV durch, mit mittlerem testen.)
 - [ ] Ton und Untertitel („Lichtbogen schlägt über“, „Hochspannung knistert“), Todesmeldung deutsch und englisch.

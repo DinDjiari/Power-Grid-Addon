@@ -5,7 +5,9 @@ higher voltage running through it, it can arc to things like people“ – „el
 voltage gets too high without/not close enough ground“. **Werte und Aussehen sind ein Vorschlag, Tom gibt sie frei.**
 
 ## Verhalten
-- Gilt für Power Grids kleinen und mittleren Trafo (`transformer_small`, `transformer_medium`).
+- Gilt für Power Grids kleinen und mittleren Trafo (`transformer_small`, `transformer_medium`). In der Praxis trifft es
+  den mittleren: Die Wicklung des kleinen brennt in Power Grid schon ab etwa 7 kV durch (Kernverluste über 1 kW), er zieht
+  nur dann einen Bogen, wenn sein ganzes Netz über 10 kV gegen Erde liegt. Der mittlere hält ungekühlt etwa 145 kV aus.
 - Ab **10 kV** an einem Anschluss schlägt ein Lichtbogen auf Spieler und Mobs über, die zu nahe kommen.
 - **Warnung:** Im 1,5-fachen Abstand knistert und funkt der Anschluss, bevor etwas passiert.
 - **Überschlag:** Lichtbogen vom Anschluss zum Ziel, Knall, Funken, Rauch. Das Ziel bekommt Schaden und wird vom Trafo

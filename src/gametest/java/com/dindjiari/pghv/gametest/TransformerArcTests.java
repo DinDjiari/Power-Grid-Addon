@@ -138,6 +138,29 @@ public class TransformerArcTests {
         helper.succeedWhen(() -> assertHitByArc(helper, golem, 20_000));
     }
 
+    /**
+     * Small transformer: its coil does not survive 10 kV in Power Grid, but it arcs when the whole circuit is that high
+     * above earth (20 kV source on an earthing rod, 100 V across the coil).
+     */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 120)
+    public static void arcFromSmallTransformer(GameTestHelper helper) {
+        PghvTestUtil.floor(helper);
+        BlockPos supply = new BlockPos(5, 1, 2), rod = new BlockPos(2, 1, 1);
+        helper.setBlock(rod, ModdedBlocks.GROUNDING_ROD.getDefaultState());
+        helper.setBlock(MAIN, ModdedBlocks.TRANSFORMER_SMALL.getDefaultState());
+        helper.<TransformerBlockEntity>getBlockEntity(MAIN).makePrimary(0, 1, 30, ModdedItems.WIRE.get());
+        helper.runAfterDelay(2, () -> {
+            PghvTestUtil.voltageSource(helper, SOURCE, 20_000);
+            PghvTestUtil.voltageSource(helper, supply, 100);
+            PghvTestUtil.wire(helper, rod, 0, SOURCE, 1, 0.01f);
+            PghvTestUtil.wire(helper, SOURCE, 0, supply, 1, 0.01f);
+            PghvTestUtil.wire(helper, supply, 0, MAIN, 0, 0.01f);
+            PghvTestUtil.wire(helper, supply, 1, MAIN, 1, 0.01f);
+        });
+        LivingEntity golem = target(helper, CLOSE);
+        helper.succeedWhen(() -> assertHitByArc(helper, golem, 20_000));
+    }
+
     /** A rod near the transformer takes the arc although the golem is closer; without it the golem is hit. */
     private static void rodTest(GameTestHelper helper, BlockPos rodPos, BlockState rod) {
         energize(helper, 20_000);
