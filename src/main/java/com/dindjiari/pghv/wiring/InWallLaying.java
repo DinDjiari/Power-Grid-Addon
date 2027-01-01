@@ -34,6 +34,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -115,9 +116,18 @@ public final class InWallLaying {
             // sneak + click on a visible terminal.
             WallDeviceBlock<?> block = (WallDeviceBlock<?>) state.getBlock();
             Vec3 hitLocal = event.getHitVec().getLocation().subtract(Vec3.atLowerCornerOf(pos));
-            if (block.isOnWallConnector(state, hitLocal)
-                    || (player.isShiftKeyDown() && block.terminalAt(state, hitLocal) != null))
+            if (block.isOnWallConnector(state, hitLocal))
                 return;
+            if (player.isShiftKeyDown() && block.terminalAt(state, hitLocal) != null) {
+                if (event.getHand() != InteractionHand.MAIN_HAND)
+                    return; // Power Grid wires are laid with the main hand only
+                // Power Grid's wire item ignores sneaking players: hand the click to its terminal logic directly.
+                InteractionResult result = block.onWire(state, new UseOnContext(player, event.getHand(), event.getHitVec()));
+                event.setCanceled(true);
+                event.setCancellationResult(result.consumesAction() ? InteractionResult.sidedSuccess(level.isClientSide)
+                        : InteractionResult.FAIL);
+                return;
+            }
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));

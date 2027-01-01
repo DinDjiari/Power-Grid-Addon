@@ -44,6 +44,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.patryk3211.powergrid.collections.ModdedDataComponents;
+import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
 
 /**
  * In-wall installation: devices, laying with waypoints, switch function, auto route, outlet voltage, removal, reload.
@@ -343,6 +345,37 @@ public class WallWiringTests {
             helper.destroyBlock(LOAD_BOX);
             helper.assertValueEqual(p.getInventory().countItem(wire()) + PghvTestUtil.countDrops(helper, wire()), 64,
                     "wire after removing the cable");
+            helper.succeed();
+        });
+    }
+
+    /** Right-click with the held wire on the front of the L pin of a north-facing wall box. */
+    private static void usePin(GameTestHelper helper, FakePlayer p, BlockPos box) {
+        BlockPos abs = helper.absolutePos(box);
+        Vec3 hit = Vec3.atLowerCornerOf(abs).add(5.5 / 16, 8 / 16.0, 11 / 16.0);
+        p.gameMode.useItemOn(p, helper.getLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(hit, OUT, abs, false));
+    }
+
+    /** Sneak + click on the visible pins: normal Power Grid wire between two boxes, no in-wall cable. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void sneakOnPinsLaysPowerGridWire(GameTestHelper helper) {
+        wall(helper);
+        BlockPos second = new BlockPos(5, 2, 4);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, second, PghvBlocks.WALL_BOX.get());
+        helper.runAfterDelay(2, () -> {
+            FakePlayer p = layer(helper, GameType.SURVIVAL, 16);
+            p.setShiftKeyDown(true);
+            usePin(helper, p, BOX);
+            helper.assertTrue(InWallLaying.laying(p.getMainHandItem()) == null, "no in-wall cable started");
+            helper.assertTrue(p.getMainHandItem().has(ModdedDataComponents.CONNECTION_DATA.get()), "Power Grid wire started");
+            usePin(helper, p, second);
+            helper.assertFalse(p.getMainHandItem().has(ModdedDataComponents.CONNECTION_DATA.get()), "Power Grid wire finished");
+            helper.assertValueEqual(helper.getLevel().getEntitiesOfClass(BaseWireEntity.class, helper.getBounds()).size(), 1,
+                    "Power Grid wires between the boxes");
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 0, "in-wall cables");
             helper.succeed();
         });
     }
