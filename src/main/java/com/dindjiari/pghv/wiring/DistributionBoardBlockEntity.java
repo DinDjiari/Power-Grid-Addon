@@ -163,6 +163,8 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
 
     public void setController(BlockPos ctrl, boolean self) {
         boolean changed = !ctrl.equals(controller) || self != isController;
+        if (isController && !self && level != null && level.getBlockEntity(ctrl) instanceof DistributionBoardBlockEntity next)
+            moveReadingTo(next);
         controller = ctrl.immutable();
         isController = self;
         if (changed) {
@@ -171,6 +173,23 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
             setChanged();
             sendData();
         }
+    }
+
+    /** The energy reading belongs to the board, not to the block: it moves on to the new controller. */
+    public void moveReadingTo(DistributionBoardBlockEntity next) {
+        if (next == this)
+            return;
+        if (next.monthIndex < monthIndex) {
+            next.monthIndex = monthIndex;
+            next.monthWh = 0;
+        }
+        if (next.monthIndex == monthIndex)
+            next.monthWh += monthWh;
+        next.energyWh += energyWh;
+        energyWh = 0;
+        monthWh = 0;
+        next.setChanged();
+        next.sendData();
     }
 
     /** All board blocks (from the controller's point of view). */

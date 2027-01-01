@@ -258,4 +258,36 @@ public class HouseInstallationTests {
             helper.succeed();
         });
     }
+
+    /** The meter reading moves with the controller: board extended upwards, extension and old controller removed. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)
+    public static void meterKeepsReadingWhenControllerChanges(GameTestHelper helper) {
+        install(helper, true, 100);
+        helper.runAfterDelay(10, () -> board(helper, BOARD_LOW).insert(0, BoardModule.METER, null, new ItemStack(BoardModule.METER.item())));
+        helper.runAfterDelay(110, () -> {
+            double wh = board(helper, BOARD).energyWh(), month = board(helper, BOARD).monthWh();
+            helper.assertTrue(wh > 0.3 && month > 0.3, "meter has counted, is " + wh);
+            BlockPos above = BOARD.above();
+            device(helper, above, PghvBlocks.DISTRIBUTION_BOARD.get());
+            helper.assertTrue(board(helper, above).isController(), "new top block controls");
+            assertReading(helper, wh, month, "after adding a block above");
+            helper.destroyBlock(above);
+            helper.assertTrue(board(helper, BOARD).isController(), "old top block controls again");
+            assertReading(helper, wh, month, "after removing it again");
+            helper.destroyBlock(BOARD);
+            helper.assertTrue(board(helper, BOARD_LOW).isController(), "last block controls");
+            assertReading(helper, wh, month, "after removing the first controller");
+        });
+        helper.runAfterDelay(115, () -> {
+            helper.assertTrue(board(helper, BOARD_LOW).monthWh() > 0.3, "month reading kept while ticking");
+            helper.succeed();
+        });
+    }
+
+    private static void assertReading(GameTestHelper helper, double wh, double month, String when) {
+        DistributionBoardBlockEntity c = board(helper, BOARD_LOW).controllerBe();
+        helper.assertTrue(c != null, "controller " + when);
+        PghvTestUtil.assertNear(helper, c.energyWh(), wh, 1e-6, "Wh " + when);
+        PghvTestUtil.assertNear(helper, c.monthWh(), month, 1e-6, "month Wh " + when);
+    }
 }
