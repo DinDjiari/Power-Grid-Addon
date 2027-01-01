@@ -40,6 +40,7 @@ Voltmeter sie anzeigt). Der geerdete Anschluss einer Wicklung zieht keinen Bogen
   0,4 s lang flackernd, dazu Funken an beiden Enden und Rauch am Ziel.
 - Ton `pghv:block.transformer.arc` (Knall und 100-Hz-Brummen) und `pghv:block.transformer.corona` (Knistern).
 - Todesmeldung: „… kam einem Hochspannungstrafo zu nahe“.
+- Bilder aus dem Spiel: `docs/screenshots/lichtbogen_*.png` (Warnung, 20 kV, 110 kV, Erdungsstab).
 
 ## Config (`config/pghv-server.toml`, Abschnitt `arcs`)
 - `enabled` (true), `minVoltage` (10000 V), `maxRange` (8 Blöcke), `damageMultiplier` (1,0; 0 = nur Effekt)
