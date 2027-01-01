@@ -1,0 +1,14 @@
+newmtl kabel
+map_Kd #0
+
+newmtl ader1
+map_Kd #0
+neoforge_TintIndex 1
+
+newmtl ader2
+map_Kd #0
+neoforge_TintIndex 2
+
+newmtl ader3
+map_Kd #0
+neoforge_TintIndex 3

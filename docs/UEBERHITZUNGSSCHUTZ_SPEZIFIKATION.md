@@ -48,7 +48,7 @@ Nur der Messing-Lüfter (`brass_cooling_fan`); der Andesit-Lüfter bleibt unver�
 - **Ausstecken:** Schraubenschlüssel auf die Box (Kabel droppt), Box abbauen (droppt), Lüfter abbauen (Stecker fällt
   raus, Kabel droppt an der Box). Kreativ verlegt: kein Drop.
 - **Servo:** mit normalen Power-Grid-Drähten an die Connectoren oben auf der Box.
-- **Darstellung:** DataSocketBoxRenderer (Stecker 4×4×3 px, Kabel 2 px) mit Texturen pghv:block/data_cable,
+- **Darstellung:** DataSocketBoxRenderer (Stecker 4×4×3 px, rundes Kabel 2 px) mit Texturen pghv:block/data_cable,
   pghv:block/data_plug; Buchse pghv:block/data_socket, Gehäuse pghv:block/data_socket_box.
 
 ## Tests (GameTests)

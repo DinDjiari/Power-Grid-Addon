@@ -45,7 +45,7 @@ Bitte die Punkte der Reihe nach abhaken. Fehlerausgaben (Gradle oder `logs/lates
 - [ ] Rezept Kabelbox (3× Wire Connector, Kupferblech, Kupfergehäuse, Eisenblech) funktioniert, Rezeptbuch zeigt alle drei Rezepte
 - [ ] Kabelbox platzieren: Buchse zeigt vom Spieler weg (Schleichen: zum Spieler)
 - [ ] Rechtsklick mit Erdkabel auf Box A → Meldung „Kabel begonnen“; Rechtsklick auf Boden setzt Ankerpunkte (auch höher/tiefer); Rechtsklick auf Box B verbindet
-- [ ] Segmente liegen sichtbar am Boden, Ecken und Steigungen korrekt verbunden; in festen Blöcken unsichtbar; Boxen drehen die Buchse zum Kabel
+- [ ] Segmente liegen sichtbar am Boden, Ecken als weiche Bögen, Steigungen ohne Fuge verbunden; in festen Blöcken unsichtbar; Boxen drehen die Buchse zum Kabel
 - [ ] Verbrauch = Länge in Blöcken (aus Hand + Inventar), Kreativ ohne Verbrauch; zu wenig Kabel → Meldung
 - [ ] Anschlusskappen der Boxen in Aderfarben (Kupfer/Eisen/Gold)
 - [ ] Je Ader leitet Terminal i von Box A zu Terminal i von Box B (mit Multimeter/Voltmeter prüfen); Widerstand steigt mit Länge, Eisenader höher

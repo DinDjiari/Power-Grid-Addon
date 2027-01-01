@@ -48,6 +48,7 @@ public class DataSocketBoxRenderer extends SafeBlockEntityRenderer<DataSocketBox
     private static final ResourceLocation CORD = ResourceLocation.fromNamespaceAndPath(Pghv.MOD_ID, "block/data_cable");
     private static final ResourceLocation PLUG = ResourceLocation.fromNamespaceAndPath(Pghv.MOD_ID, "block/data_plug");
     private static final double RADIUS = 1.0 / 16.0;
+    private static final int SIDES = 8;
     private static final double PIECE = 0.5;
 
     public DataSocketBoxRenderer(BlockEntityRendererProvider.Context context) {
@@ -120,7 +121,7 @@ public class DataSocketBoxRenderer extends SafeBlockEntityRenderer<DataSocketBox
         return LevelRenderer.getLightColor(level, BlockPos.containing(world));
     }
 
-    /** Square tube from a to b (BE-local), side length 2 * RADIUS. */
+    /** Round (eight-sided) tube from a to b (BE-local), flats at RADIUS; texture column = side, 16 texels per block. */
     private static void tube(VertexConsumer vc, PoseStack.Pose pose, Level level, TextureAtlasSprite sprite,
                              Vec3 a, Vec3 b, Vec3 worldMid) {
         Vec3 d = b.subtract(a);
@@ -129,18 +130,23 @@ public class DataSocketBoxRenderer extends SafeBlockEntityRenderer<DataSocketBox
             return;
         d = d.scale(1 / len);
         Vec3 ref = Math.abs(d.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
-        Vec3 s1 = d.cross(ref).normalize().scale(RADIUS);
-        Vec3 s2 = d.cross(s1).normalize().scale(RADIUS);
+        double corner = RADIUS / Math.cos(Math.PI / SIDES);
+        Vec3 side = d.cross(ref).normalize().scale(corner);
+        Vec3 up = side.cross(d).normalize().scale(corner);
         int light = lightAt(level, worldMid);
-        float u0 = sprite.getU(0), u1 = sprite.getU(2 / 16f);
         float v0 = sprite.getV(0), v1 = sprite.getV((float) Math.min(1.0, len));
-        Vec3[] side = { s1, s2, s1.scale(-1), s2.scale(-1) };
-        for (int i = 0; i < 4; ++i) {
-            Vec3 o1 = side[i], o2 = side[(i + 1) % 4];
+        for (int i = 0; i < SIDES; ++i) {
+            Vec3 o1 = corner(side, up, i), o2 = corner(side, up, i + 1);
             Vec3 n = o1.add(o2).normalize();
-            Vec3 p1 = a.add(o1), p2 = a.add(o2), p3 = b.add(o2), p4 = b.add(o1);
-            quad(vc, pose, p1, p2, p3, p4, n, u0, v0, u1, v1, light);
+            quad(vc, pose, a.add(o1), a.add(o2), b.add(o2), b.add(o1), n,
+                    sprite.getU(i / 16f), v0, sprite.getU((i + 1) / 16f), v1, light);
         }
+    }
+
+    /** Corner i of the cross section, clockwise from the top edge. */
+    private static Vec3 corner(Vec3 side, Vec3 up, int i) {
+        double w = Math.PI * (2 * i - 1) / SIDES;
+        return up.scale(Math.cos(w)).add(side.scale(Math.sin(w)));
     }
 
     /** Plug body: 4 x 4 px, PLUG_LENGTH long, from the socket face outwards. */

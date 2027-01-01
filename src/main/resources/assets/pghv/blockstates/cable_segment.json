@@ -1,48 +1,752 @@
 {
   "multipart": [
     {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      },
       "apply": {
-        "model": "pghv:block/cable_segment/center"
+        "model": "pghv:block/cable_segment/stub"
       }
     },
     {
       "when": {
-        "north": "true"
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
       },
       "apply": {
-        "model": "pghv:block/cable_segment/north"
+        "model": "pghv:block/cable_segment/end_north"
       }
     },
     {
       "when": {
-        "east": "true"
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
       },
       "apply": {
-        "model": "pghv:block/cable_segment/east"
+        "model": "pghv:block/cable_segment/end_east"
       }
     },
     {
       "when": {
-        "south": "true"
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "false",
+        "up": "false",
+        "down": "false"
       },
       "apply": {
-        "model": "pghv:block/cable_segment/south"
+        "model": "pghv:block/cable_segment/end_south"
       }
     },
     {
       "when": {
-        "west": "true"
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "true",
+        "up": "false",
+        "down": "false"
       },
       "apply": {
-        "model": "pghv:block/cable_segment/west"
+        "model": "pghv:block/cable_segment/end_west"
       }
     },
     {
       "when": {
-        "up": "true"
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "true",
+        "down": "false"
       },
       "apply": {
-        "model": "pghv:block/cable_segment/up"
+        "model": "pghv:block/cable_segment/end_up"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/end_down"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "false",
+        "south": "true",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/straight_ns"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/straight_ew"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/straight_ud"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_north_east"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_east_south"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_south_west"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "true",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_west_north"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_north_up"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_north_down"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_east_up"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_east_down"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "false",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_south_up"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "false",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_south_down"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "true",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_west_up"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "true",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/bend_west_down"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "true",
+            "east": "true",
+            "south": "true"
+          },
+          {
+            "north": "true",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "north": "true",
+            "east": "true",
+            "up": "true"
+          },
+          {
+            "north": "true",
+            "east": "true",
+            "down": "true"
+          },
+          {
+            "north": "true",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "north": "true",
+            "south": "true",
+            "up": "true"
+          },
+          {
+            "north": "true",
+            "south": "true",
+            "down": "true"
+          },
+          {
+            "north": "true",
+            "west": "true",
+            "up": "true"
+          },
+          {
+            "north": "true",
+            "west": "true",
+            "down": "true"
+          },
+          {
+            "north": "true",
+            "up": "true",
+            "down": "true"
+          },
+          {
+            "east": "true",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "east": "true",
+            "south": "true",
+            "up": "true"
+          },
+          {
+            "east": "true",
+            "south": "true",
+            "down": "true"
+          },
+          {
+            "east": "true",
+            "west": "true",
+            "up": "true"
+          },
+          {
+            "east": "true",
+            "west": "true",
+            "down": "true"
+          },
+          {
+            "east": "true",
+            "up": "true",
+            "down": "true"
+          },
+          {
+            "south": "true",
+            "west": "true",
+            "up": "true"
+          },
+          {
+            "south": "true",
+            "west": "true",
+            "down": "true"
+          },
+          {
+            "south": "true",
+            "up": "true",
+            "down": "true"
+          },
+          {
+            "west": "true",
+            "up": "true",
+            "down": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/joint"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "true",
+            "east": "true",
+            "south": "true"
+          },
+          {
+            "north": "true",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "north": "true",
+            "east": "true",
+            "up": "true"
+          },
+          {
+            "north": "true",
+            "east": "true",
+            "down": "true"
+          },
+          {
+            "north": "true",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "north": "true",
+            "south": "true",
+            "up": "true"
+          },
+          {
+            "north": "true",
+            "south": "true",
+            "down": "true"
+          },
+          {
+            "north": "true",
+            "west": "true",
+            "up": "true"
+          },
+          {
+            "north": "true",
+            "west": "true",
+            "down": "true"
+          },
+          {
+            "north": "true",
+            "up": "true",
+            "down": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/arm_north"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "east": "true",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "east": "true",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "east": "true",
+            "north": "true",
+            "up": "true"
+          },
+          {
+            "east": "true",
+            "north": "true",
+            "down": "true"
+          },
+          {
+            "east": "true",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "east": "true",
+            "south": "true",
+            "up": "true"
+          },
+          {
+            "east": "true",
+            "south": "true",
+            "down": "true"
+          },
+          {
+            "east": "true",
+            "west": "true",
+            "up": "true"
+          },
+          {
+            "east": "true",
+            "west": "true",
+            "down": "true"
+          },
+          {
+            "east": "true",
+            "up": "true",
+            "down": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/arm_east"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "true",
+            "north": "true",
+            "east": "true"
+          },
+          {
+            "south": "true",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "south": "true",
+            "north": "true",
+            "up": "true"
+          },
+          {
+            "south": "true",
+            "north": "true",
+            "down": "true"
+          },
+          {
+            "south": "true",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "south": "true",
+            "east": "true",
+            "up": "true"
+          },
+          {
+            "south": "true",
+            "east": "true",
+            "down": "true"
+          },
+          {
+            "south": "true",
+            "west": "true",
+            "up": "true"
+          },
+          {
+            "south": "true",
+            "west": "true",
+            "down": "true"
+          },
+          {
+            "south": "true",
+            "up": "true",
+            "down": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/arm_south"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "west": "true",
+            "north": "true",
+            "east": "true"
+          },
+          {
+            "west": "true",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "west": "true",
+            "north": "true",
+            "up": "true"
+          },
+          {
+            "west": "true",
+            "north": "true",
+            "down": "true"
+          },
+          {
+            "west": "true",
+            "east": "true",
+            "south": "true"
+          },
+          {
+            "west": "true",
+            "east": "true",
+            "up": "true"
+          },
+          {
+            "west": "true",
+            "east": "true",
+            "down": "true"
+          },
+          {
+            "west": "true",
+            "south": "true",
+            "up": "true"
+          },
+          {
+            "west": "true",
+            "south": "true",
+            "down": "true"
+          },
+          {
+            "west": "true",
+            "up": "true",
+            "down": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/arm_west"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "up": "true",
+            "north": "true",
+            "east": "true"
+          },
+          {
+            "up": "true",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "up": "true",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "up": "true",
+            "north": "true",
+            "down": "true"
+          },
+          {
+            "up": "true",
+            "east": "true",
+            "south": "true"
+          },
+          {
+            "up": "true",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "up": "true",
+            "east": "true",
+            "down": "true"
+          },
+          {
+            "up": "true",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "up": "true",
+            "south": "true",
+            "down": "true"
+          },
+          {
+            "up": "true",
+            "west": "true",
+            "down": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/arm_up"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "down": "true",
+            "north": "true",
+            "east": "true"
+          },
+          {
+            "down": "true",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "down": "true",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "down": "true",
+            "north": "true",
+            "up": "true"
+          },
+          {
+            "down": "true",
+            "east": "true",
+            "south": "true"
+          },
+          {
+            "down": "true",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "down": "true",
+            "east": "true",
+            "up": "true"
+          },
+          {
+            "down": "true",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "down": "true",
+            "south": "true",
+            "up": "true"
+          },
+          {
+            "down": "true",
+            "west": "true",
+            "up": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "pghv:block/cable_segment/arm_down"
       }
     }
   ]

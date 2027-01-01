@@ -11,6 +11,7 @@ Create: Power Grid. Messing, Bakelit, Porzellan, Gusseisen und Kupfer statt glat
 | Porzellan | 5d5548, 968c79, bdb39e, d9d0bd, efe8d8 |
 | Gusseisen | 23272a, 2f3437, 3d4346, 4d5457, 626b6e, 7c8688 |
 | Andesit | 505351, 60635f, 707570, 828784, 8f9691, 9aa49d |
+| Kabelmantel | 151412, 1d1b18, 25221e, 2d2a24, 35312a, 3f3a31, 4b453a, 5f584c |
 | Kupfer | 5e2f22, 7d4231, a75a40, c16c4f, d17859, e8a07e |
 
 ## Regeln
@@ -27,3 +28,4 @@ zuerst `make_*_textures.py`, dann `make_*_models.py` starten (Python 3 mit Pillo
 - `house`: Unterputz-Geräte, Hausanschlusskasten, Zähler-/Sicherungskasten, FI, Hauptschalter
 - `fan`: beide Lüfter, HV-Voltmeter
 - `cable`: Kabelbox, Datenstecker-Box, Datenbuchse, Datenstecker
+- `make_cable_3d.py` (eigenständig): alle Kabel als runde OBJ-Netze, verlegt und als Gegenstand

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "pghv:models/block/cable_segment/arm_down.obj",
+  "textures": {
+    "0": "pghv:block/cable_parts",
+    "particle": "pghv:block/cable_mantle"
+  }
+}
