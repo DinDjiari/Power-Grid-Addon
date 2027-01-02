@@ -6,12 +6,14 @@ Quellen:
   * Klicks/Schalter: echte Aufnahmen mechanischer Schalter aus "UI Audio" von Kenney (CC0, siehe
     kenney/LICENSE-Kenney-UI-Audio.txt), hier nachbearbeitet: tiefer gestimmt, Gehäuseresonanz
     (Unterputzdose, Kasten), mehrere Aufnahmen übereinandergelegt.
-  * Lüfter-Laufgeräusch und Sicherungsknall: physikalisch modelliert (Luftrauschen + Blattfrequenz +
-    Motorbrummen 100 Hz; Lichtbogen-Knall + Funken), da keine freie Aufnahme erreichbar war.
-Aufruf: python3 tools/sounds/make_sounds.py   (braucht numpy, scipy, ffmpeg mit libvorbis)
+  * Lüfter-Laufgeräusch, Sicherungsknall und Trafo-Lichtbogen: physikalisch modelliert (Luftrauschen +
+    Blattfrequenz + Motorbrummen 100 Hz; Lichtbogen-Knall + Funken), da keine freie Aufnahme erreichbar war.
+Aufruf: python3 tools/sounds/make_sounds.py [name ...]   (braucht numpy, scipy, ffmpeg mit libvorbis)
+Ohne Namen werden alle Sounds erzeugt, sonst nur die genannten.
 """
 import os
 import subprocess
+import sys
 import tempfile
 
 import numpy as np
@@ -99,6 +101,8 @@ def finish(x, peak_db=-3.0, fade=0.01, hp=40):
 
 
 def write(name, x):
+    if len(sys.argv) > 1 and name not in sys.argv[1:]:
+        return
     os.makedirs(OUT, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         w = os.path.join(tmp, name + ".wav")
@@ -169,6 +173,49 @@ def fuse_blow(seed):
     return finish(room(x, 0.18, 0.12, seed), -1)
 
 
+def crackle(n, rng, rate, lo=2500):
+    """Unregelmäßige, sehr kurze Entladungen (Koronaknistern), im Mittel rate pro Sekunde."""
+    y = np.zeros(n)
+    for _ in range(rng.poisson(rate * n / SR)):
+        o = rng.integers(0, max(1, n - 300))
+        L = rng.integers(30, 220)
+        y[o:o + L] += rng.standard_normal(L) * np.exp(-np.arange(L) / (L / 5)) * rng.uniform(0.15, 1.0)
+    return highpass(y, lo)
+
+
+def arc(seed):
+    """Überschlag am Hochspannungstrafo: Knall, danach stehender Lichtbogen mit 100-Hz-Brummen (Netzfrequenz)."""
+    rng = np.random.default_rng(seed)
+    n = int(0.85 * SR)
+    t = np.arange(n) / SR
+    crack = rng.standard_normal(n) * np.exp(-t / 0.014)
+    crack = signal.lfilter(*signal.butter(2, [500 / (SR / 2), 9000 / (SR / 2)], "band"), crack)
+    thump = np.sin(2 * np.pi * (90 - 90 * t) * t) * np.exp(-t / 0.05)
+    # Der Bogen zündet in jeder Halbwelle neu: Rauschen, mit 100 Hz hart moduliert, leicht unregelmäßig
+    phase = 2 * np.pi * np.cumsum(50 * (1 + 0.02 * lowpass(rng.standard_normal(n), 8))) / SR
+    gate = np.abs(np.sin(phase)) ** 3
+    buzz = lowpass(highpass(rng.standard_normal(n), 300), 6500) * gate
+    buzz += 0.5 * np.sign(np.sin(2 * phase)) * gate
+    env = np.minimum(t / 0.02, 1) * np.exp(-np.maximum(t - 0.3, 0) / 0.11)
+    flicker = 1 + 0.35 * lowpass(rng.standard_normal(n), 14) / 0.03
+    buzz *= env * np.clip(flicker, 0.3, 1.6)
+    x = mix((crack, 0, 1.3), (thump, 0, 0.9), (buzz / np.max(np.abs(buzz)), 0, 0.55),
+            (crackle(n, rng, 45) * env, 0, 0.4))
+    # Sättigung wie in echten Aufnahmen: der stehende Bogen bleibt neben dem Knall gut hörbar
+    return finish(room(np.tanh(2.2 * x), 0.3, 0.14, seed), -1, fade=0.05)
+
+
+def corona(seed):
+    """Warnung vor dem Überschlag: leises Knistern am Keramikanschluss mit schwachem 100-Hz-Brummen."""
+    rng = np.random.default_rng(seed)
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    env = np.minimum(t / 0.05, 1) * np.minimum((t[-1] - t) / 0.15, 1)
+    hiss = highpass(rng.standard_normal(n), 3500) * np.abs(np.sin(2 * np.pi * 50 * t)) ** 4
+    x = mix((crackle(n, rng, 70) * env, 0, 1.0), (hiss * env, 0, 0.10))
+    return finish(x, -6, fade=0.05, hp=200)
+
+
 def fan_loop(seconds=2.0, seed=7):
     """Nahtlose Schleife: Rauschen mit Zufallsphasen direkt im Spektrum (zyklisch), alle Töne auf dem
     Frequenzraster 1/seconds. Bei 100 %: 4 Blätter x 25 U/s -> Blattfrequenz 100 Hz, Motor 100 Hz."""
@@ -218,6 +265,10 @@ def main():
     write("fuse_blow1", fuse_blow(16))
     write("fuse_blow2", fuse_blow(17))
     write("cooling_fan_loop", fan_loop())
+    write("transformer_arc1", arc(18))
+    write("transformer_arc2", arc(19))
+    write("transformer_corona1", corona(20))
+    write("transformer_corona2", corona(21))
 
 
 if __name__ == "__main__":

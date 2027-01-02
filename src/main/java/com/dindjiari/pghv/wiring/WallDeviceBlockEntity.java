@@ -27,6 +27,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import com.dindjiari.pghv.util.OvervoltageGuard;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -61,7 +63,10 @@ public abstract class WallDeviceBlockEntity extends ElectricBlockEntity implemen
     public static final ResourceLocation WIRE_ID = ResourceLocation.fromNamespaceAndPath("powergrid", "insulated_copper_wire");
     private static final double MIN_RESISTANCE = 1e-4;
     private static final float WALL_CONTACT = 1e-3f;
+    /** L to N, pulls a dead line to 0 V (0.05 W at 230 V); otherwise the open connector switch shows half the voltage. */
+    private static final float WALL_BLEED = 1e6f;
     // Wall connector switches, set in buildWallConnector only (buildCircuit runs in the super constructor).
+    private final OvervoltageGuard overvoltage = new OvervoltageGuard();
     private SwitchedWire wallLine;
     private SwitchedWire wallNeutral;
 
@@ -92,6 +97,7 @@ public abstract class WallDeviceBlockEntity extends ElectricBlockEntity implemen
         boolean neutral = state.hasProperty(WallDeviceBlock.WALL_NEUTRAL) && state.getValue(WallDeviceBlock.WALL_NEUTRAL);
         wallLine = builder.connectSwitch(WALL_CONTACT, builder.terminalNode(t[0]), builder.terminalNode(block.wallConnector()), !neutral);
         wallNeutral = builder.connectSwitch(WALL_CONTACT, builder.terminalNode(t[1]), builder.terminalNode(block.wallConnector()), neutral);
+        builder.connect(WALL_BLEED, builder.terminalNode(t[0]), builder.terminalNode(t[1]));
     }
 
     public void setWallNeutral(boolean neutral) {
@@ -237,6 +243,10 @@ public abstract class WallDeviceBlockEntity extends ElectricBlockEntity implemen
         super.tick();
         if (level == null || level.isClientSide)
             return;
+        if (overvoltage.tick((ServerLevel) level, worldPosition, measuredVoltage(), overvoltageLimit())) {
+            blowUp();
+            return;
+        }
         ++timer;
         if (timer % 20 == 0) {
             for (InWallCable c : List.copyOf(owned)) {
@@ -248,12 +258,31 @@ public abstract class WallDeviceBlockEntity extends ElectricBlockEntity implemen
         if (timer % 10 == 0) {
             for (InWallCable c : owned) {
                 ElectricWire[] w = built.get(c);
+                if (w != null && (!level.isLoaded(c.b()) || !endpointValid(level, c.b(), c.portB()) || !attached(c, w))) {
+                    dropWires(c);
+                    w = null;
+                }
                 if (w == null)
                     tryBuild(c);
-                else if (!level.isLoaded(c.b()) || !endpointValid(level, c.b(), c.portB()))
-                    dropWires(c);
             }
         }
+    }
+
+    private boolean attached(InWallCable c, ElectricWire[] w) {
+        int[] ta = terminals(level, worldPosition, c.portA());
+        int[] tb = terminals(level, c.b(), c.portB());
+        for (int i = 0; i < 2; ++i)
+            if (!attached(level, w[i], new BlockWireEndpoint(worldPosition, ta[i]), new BlockWireEndpoint(c.b(), tb[i])))
+                return false;
+        return true;
+    }
+
+    /**
+     * True if the wire still hangs on the current nodes of its ends. A block that was replaced or whose circuit Power
+     * Grid rebuilt (contactor, circuit board) has new nodes; the old wire is dead then.
+     */
+    protected static boolean attached(Level level, ElectricWire wire, BlockWireEndpoint a, BlockWireEndpoint b) {
+        return wire.getNode1() == a.getNode(level) && wire.getNode2() == b.getNode(level);
     }
 
     private void tryBuild(InWallCable c) {
@@ -401,6 +430,47 @@ public abstract class WallDeviceBlockEntity extends ElectricBlockEntity implemen
     protected void cableLines(List<Component> tooltip) {
         tooltip.add(Component.literal("      ").append(Component.translatable("pghv.wall.goggles.cables",
                 owned.size() + incoming.size()).withStyle(ChatFormatting.GRAY)));
+        tooltip.add(Component.literal("      ").append(Component.translatable("pghv.goggles.max_voltage",
+                String.format(java.util.Locale.ROOT, "%.0f", overvoltageLimit())).withStyle(ChatFormatting.DARK_GRAY)));
+    }
+
+    // ---- overvoltage ----
+
+    /** Highest L-N voltage at the device's ports (V); NaN = this block does not check (e.g. board, not controller). */
+    protected double measuredVoltage() {
+        if (!(getBlockState().getBlock() instanceof WallDeviceBlock<?> block))
+            return 0;
+        double u = 0;
+        for (int p = 0; p < block.portCount(); ++p)
+            u = Math.max(u, Math.abs(portVoltage(p)));
+        return u;
+    }
+
+    /** Voltage above which the device explodes (V). */
+    public double overvoltageLimit() {
+        return 500.0;
+    }
+
+    /** Explosion power of the device. */
+    protected float explosionPower() {
+        return 1.5f;
+    }
+
+    /** Overvoltage: the device is destroyed without drop (its cables drop their wire as usual) and explodes. */
+    protected void blowUp() {
+        if (!(level instanceof ServerLevel server))
+            return;
+        BlockPos pos = worldPosition;
+        server.removeBlock(pos, false);
+        OvervoltageGuard.explodeSparingItems(server, pos, explosionPower());
+    }
+
+    /** Voltage between two terminals (V), 0 if not simulated. */
+    protected double terminalVoltage(int a, int b) {
+        if (getElectricBehaviour() == null || !getElectricBehaviour().hasTerminal(a) || !getElectricBehaviour().hasTerminal(b))
+            return 0;
+        double u = getElectricBehaviour().getTerminal(a).getVoltage() - getElectricBehaviour().getTerminal(b).getVoltage();
+        return Double.isFinite(u) ? u : 0;
     }
 
     protected static void line(List<Component> tooltip, Component text, int indent) {

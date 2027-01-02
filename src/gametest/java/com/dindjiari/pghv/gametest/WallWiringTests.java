@@ -33,6 +33,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -44,6 +46,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.patryk3211.powergrid.collections.ModdedBlocks;
+import org.patryk3211.powergrid.collections.ModdedDataComponents;
+import org.patryk3211.powergrid.electricity.base.ElectricBlockEntity;
+import org.patryk3211.powergrid.electricity.wire.BaseWireEntity;
+import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
 
 /**
  * In-wall installation: devices, laying with waypoints, switch function, auto route, outlet voltage, removal, reload.
@@ -304,6 +311,237 @@ public class WallWiringTests {
         helper.runAfterDelay(80, () -> {
             WallBoxBlockEntity load = helper.getBlockEntity(LOAD_BOX);
             helper.assertTrue(Math.abs(load.portVoltage(0)) < 1.0, "connector on N: no voltage at the load, is " + load.portVoltage(0));
+            helper.succeed();
+        });
+    }
+
+    /** Insulated wire on the visible pins of the wall box starts an in-wall cable (Tom: cables could not be laid). */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void insulatedWireOnBoxPinStartsInWallCable(GameTestHelper helper) {
+        wall(helper);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        helper.runAfterDelay(2, () -> {
+            FakePlayer p = layer(helper, GameType.SURVIVAL, 16);
+            BlockPos abs = helper.absolutePos(BOX);
+            Vec3 hit = Vec3.atLowerCornerOf(abs).add(5.5 / 16, 8 / 16.0, 11 / 16.0); // front face of the L pin
+            p.gameMode.useItemOn(p, helper.getLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    new BlockHitResult(hit, OUT, abs, false));
+            helper.assertTrue(InWallLaying.laying(p.getMainHandItem()) != null, "laying started on the pin");
+            helper.succeed();
+        });
+    }
+
+    /** Held stack smaller than the cable needs: the rest comes from the inventory, no wire is gained when it is removed. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void wireTakenFromWholeInventory(GameTestHelper helper) {
+        wall(helper);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, LOAD_BOX, PghvBlocks.WALL_BOX.get());
+        helper.runAfterDelay(2, () -> {
+            FakePlayer p = layer(helper, GameType.SURVIVAL, 1);
+            p.getInventory().setItem(9, new ItemStack(wire(), 63));
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            PghvTestUtil.use(helper, p, LOAD_BOX, OUT);
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 1, "cable laid");
+            int wires = box.getOwned().get(0).wires();
+            helper.assertTrue(wires > 1, "cable needs more than the held stack");
+            helper.assertValueEqual(p.getInventory().countItem(wire()), 64 - wires, "wire left in the inventory");
+            helper.destroyBlock(LOAD_BOX);
+            helper.assertValueEqual(p.getInventory().countItem(wire()) + PghvTestUtil.countDrops(helper, wire()), 64,
+                    "wire after removing the cable");
+            helper.succeed();
+        });
+    }
+
+    /** Right-click with the held wire on the front of the L pin of a north-facing wall box. */
+    private static void usePin(GameTestHelper helper, FakePlayer p, BlockPos box) {
+        BlockPos abs = helper.absolutePos(box);
+        Vec3 hit = Vec3.atLowerCornerOf(abs).add(5.5 / 16, 8 / 16.0, 11 / 16.0);
+        p.gameMode.useItemOn(p, helper.getLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(hit, OUT, abs, false));
+    }
+
+    /** Sneak + click on the visible pins: normal Power Grid wire between two boxes, no in-wall cable. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void sneakOnPinsLaysPowerGridWire(GameTestHelper helper) {
+        wall(helper);
+        BlockPos second = new BlockPos(5, 2, 4);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, second, PghvBlocks.WALL_BOX.get());
+        helper.runAfterDelay(2, () -> {
+            FakePlayer p = layer(helper, GameType.SURVIVAL, 16);
+            p.setShiftKeyDown(true);
+            usePin(helper, p, BOX);
+            helper.assertTrue(InWallLaying.laying(p.getMainHandItem()) == null, "no in-wall cable started");
+            helper.assertTrue(p.getMainHandItem().has(ModdedDataComponents.CONNECTION_DATA.get()), "Power Grid wire started");
+            usePin(helper, p, second);
+            helper.assertFalse(p.getMainHandItem().has(ModdedDataComponents.CONNECTION_DATA.get()), "Power Grid wire finished");
+            helper.assertValueEqual(helper.getLevel().getEntitiesOfClass(BaseWireEntity.class, helper.getBounds()).size(), 1,
+                    "Power Grid wires between the boxes");
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 0, "in-wall cables");
+            helper.succeed();
+        });
+    }
+
+    private static double volts(GameTestHelper helper, BlockPos pos, int a, int b) {
+        var na = new BlockWireEndpoint(helper.absolutePos(pos), a).getNode(helper.getLevel());
+        var nb = new BlockWireEndpoint(helper.absolutePos(pos), b).getNode(helper.getLevel());
+        return Math.abs(na.getVoltage() - nb.getVoltage());
+    }
+
+    /** Box (230 V) -> in-wall cable -> Power Grid light fixture; change at tick 31, voltage must be back at tick 70. */
+    private static void targetChange(GameTestHelper helper, Runnable change) {
+        wall(helper);
+        feed(helper);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        helper.setBlock(FIXTURE, ModdedBlocks.LIGHT_FIXTURE.getDefaultState());
+        helper.runAfterDelay(3, () -> {
+            feedWires(helper);
+            FakePlayer p = layer(helper, GameType.CREATIVE, 1);
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            PghvTestUtil.use(helper, p, FIXTURE, OUT);
+        });
+        helper.runAfterDelay(31, () -> {
+            helper.assertTrue(volts(helper, FIXTURE, 0, 1) > 200, "230 V before the change, is " + volts(helper, FIXTURE, 0, 1));
+            change.run();
+        });
+        helper.runAfterDelay(70, () -> {
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 1, "cable still there");
+            helper.assertTrue(volts(helper, FIXTURE, 0, 1) > 200, "230 V after the change, is " + volts(helper, FIXTURE, 0, 1));
+            helper.succeed();
+        });
+    }
+
+    private static final BlockPos FIXTURE = new BlockPos(10, 2, 4);
+
+    /** Target broken and placed again at once (before the cable checks its end): the cable reconnects. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 120)
+    public static void cableReconnectsToReplacedTarget(GameTestHelper helper) {
+        targetChange(helper, () -> {
+            helper.destroyBlock(FIXTURE);
+            helper.setBlock(FIXTURE, ModdedBlocks.LIGHT_FIXTURE.getDefaultState());
+        });
+    }
+
+    /** Power Grid rebuilds the target's circuit with new nodes (contactor pulled in by its neighbour, circuit board). */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 120)
+    public static void cableReconnectsAfterCircuitRebuild(GameTestHelper helper) {
+        targetChange(helper, () -> ((ElectricBlockEntity) helper.getBlockEntity(FIXTURE)).getElectricBehaviour().rebuildCircuit(true));
+    }
+
+    /** The auto route packet only works on blocks the player can reach (the client sends the block under the crosshair). */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void autoRouteOnlyWithinReach(GameTestHelper helper) {
+        wall(helper);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, LOAD_BOX, PghvBlocks.OUTLET_EU.get());
+        helper.runAfterDelay(3, () -> {
+            FakePlayer p = layer(helper, GameType.SURVIVAL, 64);
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            Vec3 away = helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(2, 1, 2)));
+            p.moveTo(away.x, away.y, away.z, 0, 0);
+            InWallLaying.autoRoute(p, helper.absolutePos(LOAD_BOX));
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 0, "cables to an outlet 9 blocks away");
+            Vec3 near = helper.absoluteVec(Vec3.atBottomCenterOf(LOAD_BOX.relative(OUT, 3)));
+            p.moveTo(near.x, near.y, near.z, 0, 0);
+            InWallLaying.autoRoute(p, helper.absolutePos(LOAD_BOX));
+            helper.assertValueEqual(box.getOwned().size(), 1, "cables from in front of the outlet");
+            helper.succeed();
+        });
+    }
+
+    private static FakePlayer layingFrom(GameTestHelper helper, BlockPos absStart, String dimension) {
+        FakePlayer p = layer(helper, GameType.CREATIVE, 1);
+        PghvTestUtil.use(helper, p, BOX, OUT);
+        CompoundTag t = InWallLaying.laying(p.getMainHandItem()).copy();
+        t.putLong("S", absStart.asLong());
+        t.putString("D", dimension);
+        p.getMainHandItem().set(PghvDataComponents.INWALL_LAYING.get(), t);
+        return p;
+    }
+
+    /** Cable started in another dimension: key R cancels it like a click does. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void autoRouteNotFromOtherDimension(GameTestHelper helper) {
+        wall(helper);
+        BlockPos outlet = new BlockPos(9, 2, 4);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, outlet, PghvBlocks.OUTLET_EU.get());
+        helper.runAfterDelay(3, () -> {
+            FakePlayer p = layingFrom(helper, helper.absolutePos(BOX), "minecraft:the_nether");
+            InWallLaying.autoRoute(p, helper.absolutePos(outlet));
+            WallBoxBlockEntity box = helper.getBlockEntity(BOX);
+            helper.assertValueEqual(box.getOwned().size(), 0, "cables started in the nether");
+            helper.assertTrue(InWallLaying.laying(p.getMainHandItem()) == null, "laying cancelled");
+            helper.succeed();
+        });
+    }
+
+    /** Key R far away from the start: no chunk is loaded for the search. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void autoRouteLoadsNoChunks(GameTestHelper helper) {
+        wall(helper);
+        BlockPos outlet = new BlockPos(9, 2, 4);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, outlet, PghvBlocks.OUTLET_EU.get());
+        helper.runAfterDelay(3, () -> {
+            ServerLevel level = helper.getLevel();
+            BlockPos farStart = helper.absolutePos(BOX).offset(20000, 0, 0);
+            BlockPos farRoute = helper.absolutePos(BOX).offset(40000, 0, 0);
+            helper.assertFalse(level.isLoaded(farStart) || level.isLoaded(farRoute), "far chunks not loaded before");
+            FakePlayer p = layingFrom(helper, farStart, level.dimension().location().toString());
+            InWallLaying.autoRoute(p, helper.absolutePos(outlet));
+            helper.assertFalse(level.isLoaded(farStart), "chunk of the start loaded by key R");
+            InWallRouting.route(level, farRoute, farRoute.east(3));
+            helper.assertFalse(level.isLoaded(farRoute), "chunk loaded by the route search");
+            helper.succeed();
+        });
+    }
+
+    /** Spectators change nothing: wall connector stays, no cable is started. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 60)
+    public static void spectatorCannotSwitchConnectorOrLay(GameTestHelper helper) {
+        wall(helper);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        helper.runAfterDelay(2, () -> {
+            FakePlayer p = PghvTestUtil.player(helper, GameType.SPECTATOR, BOX.relative(OUT, 2));
+            BlockPos abs = helper.absolutePos(BOX);
+            p.gameMode.useItemOn(p, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atLowerCornerOf(abs).add(0.5, 1 / 16.0, 14 / 16.0), OUT, abs, false));
+            helper.assertFalse(helper.getBlockState(BOX).getValue(WallDeviceBlock.WALL_NEUTRAL), "connector switched by a spectator");
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wire(), 8));
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            helper.assertTrue(InWallLaying.laying(p.getMainHandItem()) == null, "cable started by a spectator");
+            helper.succeed();
+        });
+    }
+
+    /** Outlet behind an open switch, nothing plugged in: no voltage shown. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 100)
+    public static void outletBehindOpenSwitchIsDead(GameTestHelper helper) {
+        wall(helper);
+        feed(helper);
+        BlockPos outlet = new BlockPos(9, 2, 4);
+        device(helper, BOX, PghvBlocks.WALL_BOX.get());
+        device(helper, SWITCH, PghvBlocks.WALL_SWITCH.get());
+        device(helper, outlet, PghvBlocks.OUTLET_EU.get());
+        helper.runAfterDelay(3, () -> {
+            feedWires(helper);
+            FakePlayer p = layer(helper, GameType.CREATIVE, 1);
+            PghvTestUtil.use(helper, p, BOX, OUT);
+            PghvTestUtil.use(helper, p, SWITCH, OUT);
+            PghvTestUtil.use(helper, p, SWITCH, OUT);
+            PghvTestUtil.use(helper, p, outlet, OUT);
+        });
+        helper.runAfterDelay(60, () -> {
+            WallOutletBlockEntity o = helper.getBlockEntity(outlet);
+            helper.assertValueEqual(o.incomingCount(), 1, "outlet connected");
+            helper.assertValueEqual(WallOutletBlockEntity.status(o.portVoltage(0), o.nominal()), "dead",
+                    "outlet behind an open switch, " + o.portVoltage(0) + " V");
             helper.succeed();
         });
     }

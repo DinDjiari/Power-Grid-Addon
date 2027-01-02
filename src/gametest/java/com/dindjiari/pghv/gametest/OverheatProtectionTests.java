@@ -359,10 +359,17 @@ public class OverheatProtectionTests {
         grid.set(0, new ItemStack(gold));
         grid.set(4, new ItemStack(copper));
         grid.set(8, new ItemStack(iron));
+        CraftingInput wiresOnly = CraftingInput.of(3, 3, grid);
+        ItemStack bare = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, wiresOnly, level)
+                .map(h -> h.value().assemble(wiresOnly, level.registryAccess())).orElse(ItemStack.EMPTY);
+        helper.assertTrue(bare.is(PghvItems.BARE_CABLE.get()), "copper + iron + gold wire -> bare cable, got " + bare);
+        helper.assertValueEqual(CableCores.get(bare), CableCores.of(CableCores.GOLD, CableCores.COPPER, CableCores.IRON), "cores in grid order");
+        grid = NonNullList.of(ItemStack.EMPTY, grid.toArray(new ItemStack[0]));
+        grid.set(2, new ItemStack(Items.REDSTONE));
         CraftingInput input = CraftingInput.of(3, 3, grid);
         ItemStack result = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
                 .map(h -> h.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
-        helper.assertTrue(result.is(PghvItems.DATA_CABLE.get()), "copper + iron + gold wire -> data cable, got " + result);
+        helper.assertTrue(result.is(PghvItems.DATA_CABLE.get()), "copper + iron + gold wire + redstone -> data cable, got " + result);
         helper.assertValueEqual(result.getCount(), 1, "data cable count");
         helper.succeed();
     }
@@ -454,9 +461,8 @@ public class OverheatProtectionTests {
         helper.runAfterDelay(40, () -> {
             DataSocketBoxBlockEntity be = helper.getBlockEntity(boxPos);
             helper.assertFalse(be.isPlugged(), "fan gone -> plug falls out");
-            List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
-                    new AABB(helper.absolutePos(boxPos)).inflate(2), e -> e.getItem().is(PghvItems.DATA_CABLE.get()));
-            helper.assertValueEqual(drops.stream().mapToInt(e -> e.getItem().getCount()).sum(), 1, "cable dropped at the box");
+            // Whole test area: the item may slide almost 3 blocks away from the box
+            helper.assertValueEqual(PghvTestUtil.countDrops(helper, PghvItems.DATA_CABLE.get()), 1, "cable dropped at the box");
             helper.succeed();
         });
     }

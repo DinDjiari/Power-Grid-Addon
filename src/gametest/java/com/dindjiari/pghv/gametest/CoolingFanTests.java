@@ -18,25 +18,45 @@ package com.dindjiari.pghv.gametest;
 import com.dindjiari.pghv.Pghv;
 import com.dindjiari.pghv.block.HvCoolingFanBlock;
 import com.dindjiari.pghv.block.entity.HvCoolingFanBlockEntity;
+import com.dindjiari.pghv.registry.PghvBlockEntities;
 import com.dindjiari.pghv.registry.PghvBlocks;
 import com.dindjiari.pghv.registry.PghvItems;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+import com.simibubi.create.foundation.utility.BlockHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.patryk3211.powergrid.collections.ModdedBlocks;
 import org.patryk3211.powergrid.electricity.base.ThermalBehaviour;
+import org.patryk3211.powergrid.electricity.creative.CreativeSourceBlockEntity;
 import org.patryk3211.powergrid.electricity.transformer.TransformerBlockEntity;
 import org.patryk3211.powergrid.electricity.transformer.TransformerMediumBlock;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 @GameTestHolder(Pghv.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -67,8 +87,11 @@ public class CoolingFanTests {
             helper.assertValueEqual(state.getValue(HvCoolingFanBlock.FACING), facing, "facing of part " + part);
             helper.assertValueEqual(state.getValue(HvCoolingFanBlock.PART), part, "part index at " + cell);
             helper.assertValueEqual(state.getValue(HvCoolingFanBlock.SLOT), slot, "slot of part " + part);
-            boolean hasBe = helper.getLevel().getBlockEntity(helper.absolutePos(cell)) != null;
-            helper.assertValueEqual(hasBe, part != 1, "block entity on part 0 (main) and parts 2/3 (value box on top), none on part 1 (part " + part + ")");
+            net.minecraft.world.level.block.entity.BlockEntity be = helper.getLevel().getBlockEntity(helper.absolutePos(cell));
+            net.minecraft.world.level.block.entity.BlockEntityType<?> expected = part == 0 ? PghvBlockEntities.COOLING_FAN.get()
+                    : part == 1 ? PghvBlockEntities.COOLING_FAN_PART.get() : PghvBlockEntities.COOLING_FAN_TOP.get();
+            helper.assertTrue(be != null && be.getType() == expected,
+                    "main block entity on part 0, air cell on part 1, value box on parts 2/3 (part " + part + " has " + be + ")");
         }
         return helper.getBlockState(main);
     }
@@ -207,6 +230,140 @@ public class CoolingFanTests {
             helper.assertBlockNotPresent(PghvBlocks.COOLING_FAN.get(), HvCoolingFanBlock.cellOf(FREE, facing, p));
         int drops = PghvTestUtil.countDrops(helper, PghvItems.COOLING_FAN.get());
         helper.assertTrue(drops <= 1, "explosion dropped " + drops + " fans");
+        helper.succeed();
+    }
+
+    // ---- overvoltage ----
+
+    /** "Destroyed without drop" must also hold when another mod cancels the explosion (claim protection). */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 250)
+    public static void fanOvervoltageDropsNothingWithoutExplosion(GameTestHelper helper) {
+        PghvTestUtil.floor(helper);
+        placeOnFloor(helper, FREE, Direction.SOUTH);
+        BlockPos source = new BlockPos(2, 1, 2);
+        int[] cancelled = { 0 };
+        Consumer<ExplosionEvent.Start> protection = event -> {
+            if (event.getLevel() == helper.getLevel() && helper.getBounds().contains(event.getExplosion().center())) {
+                ++cancelled[0];
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(ExplosionEvent.Start.class, protection);
+        helper.runAfterDelay(2, () -> {
+            PghvTestUtil.voltageSource(helper, source, HvCoolingFanBlockEntity.RATED_VOLTAGE);
+            PghvTestUtil.wire(helper, source, 0, FREE, 0, 0.01f);
+            PghvTestUtil.wire(helper, source, 1, FREE, 1, 0.01f);
+        });
+        helper.runAfterDelay(40, () -> {
+            CreativeSourceBlockEntity be = helper.getBlockEntity(source);
+            be.setValue(600f);
+        });
+        helper.runAfterDelay(170, () -> {
+            NeoForge.EVENT_BUS.unregister(protection);
+            helper.assertValueEqual(cancelled[0], 1, "cancelled explosions");
+            for (int part = 0; part < 4; ++part)
+                helper.assertBlockNotPresent(PghvBlocks.COOLING_FAN.get(), HvCoolingFanBlock.cellOf(FREE, Direction.SOUTH, part));
+            helper.assertValueEqual(PghvTestUtil.countDrops(helper, PghvItems.COOLING_FAN.get()), 0, "drops of the fried fan");
+            helper.succeed();
+        });
+    }
+
+    // ---- schematics and structures ----
+
+    /** Fan copied with Create's schematic: complete, and the speed setting survives in every direction. */
+    private static void printFans(GameTestHelper helper, boolean cannon) {
+        PghvTestUtil.floor(helper);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            placeOnFloor(helper, FREE, facing);
+            HvCoolingFanBlockEntity original = helper.getBlockEntity(FREE);
+            original.setSpeedValue(30);
+
+            // Same order as SchematicPrinter: y, then z, then x.
+            Map<BlockPos, BlockState> states = new TreeMap<>(
+                    Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getX));
+            Map<BlockPos, CompoundTag> data = new HashMap<>();
+            for (int part = 0; part < 4; ++part) {
+                BlockPos abs = helper.absolutePos(HvCoolingFanBlock.cellOf(FREE, facing, part));
+                BlockState state = helper.getLevel().getBlockState(abs);
+                states.put(abs, state);
+                data.put(abs, BlockHelper.prepareBlockEntityData(helper.getLevel(), state, helper.getLevel().getBlockEntity(abs)));
+            }
+            clearFan(helper, FREE, facing);
+
+            // As in SchematicPlacePacket (stack null) and SchematicannonBlockEntity (stack = first required item, else
+            // empty): cells that already hold the wanted state are skipped.
+            states.forEach((abs, state) -> {
+                if (helper.getLevel().getBlockState(abs) == state)
+                    return;
+                List<ItemRequirement.StackRequirement> required = ItemRequirement.of(state, null).getRequiredItems();
+                ItemStack stack = !cannon ? null : required.isEmpty() ? ItemStack.EMPTY : required.get(0).stack;
+                BlockHelper.placeSchematicBlock(helper.getLevel(), state, abs, stack, data.get(abs));
+            });
+            assertFan(helper, FREE, facing, 2);
+            HvCoolingFanBlockEntity printed = helper.getBlockEntity(FREE);
+            helper.assertValueEqual(printed.getSpeedValue(), 30, "speed setting of the printed fan, facing " + facing);
+            clearFan(helper, FREE, facing);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = PghvTestUtil.TEMPLATE)
+    public static void fanSchematicKeepsSpeedSetting(GameTestHelper helper) {
+        printFans(helper, false);
+    }
+
+    @GameTest(template = PghvTestUtil.TEMPLATE)
+    public static void fanSchematicannonKeepsSpeedSetting(GameTestHelper helper) {
+        printFans(helper, true);
+    }
+
+    /** The schematicannon must charge one fan item for the 2x2 fan, the same as breaking it gives back. */
+    @GameTest(template = PghvTestUtil.TEMPLATE)
+    public static void fanSchematicCostsOneItem(GameTestHelper helper) {
+        for (Block block : List.of(PghvBlocks.COOLING_FAN.get(), PghvBlocks.BRASS_COOLING_FAN.get())) {
+            int items = IntStream.range(0, 4)
+                    .mapToObj(part -> ItemRequirement.of(block.defaultBlockState().setValue(HvCoolingFanBlock.PART, part), null))
+                    .flatMap(requirement -> requirement.getRequiredItems().stream())
+                    .peek(required -> helper.assertTrue(required.stack.is(block.asItem()), "requires " + required.stack))
+                    .mapToInt(required -> required.stack.getCount()).sum();
+            helper.assertValueEqual(items, 1, "fan items for one printed " + block);
+        }
+        helper.succeed();
+    }
+
+    /** Structure copied with every mirror setting: exactly one complete fan, front mirrored. */
+    @GameTest(template = PghvTestUtil.TEMPLATE)
+    public static void fanMirroredStructure(GameTestHelper helper) {
+        PghvTestUtil.floor(helper);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            placeOnFloor(helper, FREE, facing);
+            BlockPos min = helper.absolutePos(FREE.offset(-1, 0, -1));
+            StructureTemplate template = new StructureTemplate();
+            template.fillFromWorld(helper.getLevel(), min, new Vec3i(3, 2, 3), false, Blocks.AIR);
+            clearFan(helper, FREE, facing);
+
+            for (Mirror mirror : Mirror.values()) {
+                StructurePlaceSettings settings = new StructurePlaceSettings().setMirror(mirror).setIgnoreEntities(true);
+                BlockPos at = helper.absolutePos(FREE);
+                template.placeInWorld(helper.getLevel(), at, at, settings, helper.getLevel().getRandom(), Block.UPDATE_ALL);
+
+                String what = "facing " + facing + ", mirror " + mirror;
+                BlockPos main = null;
+                int parts = 0;
+                for (BlockPos pos : BlockPos.betweenClosed(FREE.offset(-4, 0, -4), FREE.offset(4, 2, 4))) {
+                    BlockState state = helper.getBlockState(pos);
+                    if (!state.is(PghvBlocks.COOLING_FAN.get()))
+                        continue;
+                    ++parts;
+                    if (state.getValue(HvCoolingFanBlock.PART) == 0)
+                        main = pos.immutable();
+                }
+                helper.assertValueEqual(parts, 4, "fan parts, " + what);
+                helper.assertTrue(main != null, "no main part, " + what);
+                assertFan(helper, main, mirror.mirror(facing), 2);
+                clearFan(helper, main, mirror.mirror(facing));
+            }
+        }
         helper.succeed();
     }
 

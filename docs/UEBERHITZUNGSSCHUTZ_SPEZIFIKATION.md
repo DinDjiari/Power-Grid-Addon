@@ -19,7 +19,8 @@ Nur der Messing-Lüfter (`brass_cooling_fan`); der Andesit-Lüfter bleibt unver�
   runden Buchse auf Teil 1). Andesit: 2.
 - 48-V-Quelle zwischen 2 (+) und 3 (−), Innenwiderstand 0,5 Ω; Steuerquelle zwischen 4 und 3: 0 V bereit, ±2,5 V
   ausgelöst (Servo 180°), Innenwiderstand 10 Ω; galvanisch getrennt vom 240-V-Eingang.
-- Datenkabel-Rezept formlos: `powergrid:wire` + `powergrid:iron_wire` + `powergrid:golden_wire`.
+- Datenkabel-Rezept formlos: `powergrid:wire` + `powergrid:iron_wire` + `powergrid:golden_wire` + `minecraft:redstone`
+  (Redstone seit 2027-01-01, damit Kupfer + Eisen + Gold allein das blanke Erdkabel ergibt; Toms OK).
 
 ## Schutzlogik
 - T = höchste Temperatur der gekühlten Trafos (wie Regelung). Kein Trafo ⇒ nicht auslösen.
@@ -47,7 +48,7 @@ Nur der Messing-Lüfter (`brass_cooling_fan`); der Andesit-Lüfter bleibt unver�
 - **Ausstecken:** Schraubenschlüssel auf die Box (Kabel droppt), Box abbauen (droppt), Lüfter abbauen (Stecker fällt
   raus, Kabel droppt an der Box). Kreativ verlegt: kein Drop.
 - **Servo:** mit normalen Power-Grid-Drähten an die Connectoren oben auf der Box.
-- **Darstellung:** DataSocketBoxRenderer (Stecker 4×4×3 px, Kabel 2 px) mit Texturen pghv:block/data_cable,
+- **Darstellung:** DataSocketBoxRenderer (Stecker 4×4×3 px, rundes Kabel 2 px) mit Texturen pghv:block/data_cable,
   pghv:block/data_plug; Buchse pghv:block/data_socket, Gehäuse pghv:block/data_socket_box.
 
 ## Tests (GameTests)

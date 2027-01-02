@@ -192,5 +192,10 @@
   "pghv.subtitle.cooling_fan.trip": "Überhitzungsschutz löst aus",
   "pghv.terminal.wall_line": "Wandanschluss L (Phase)",
   "pghv.terminal.wall_neutral": "Wandanschluss N (Neutralleiter)",
-  "pghv.wall.msg.connector": "%s – Rechtsklick wechselt L/N"
+  "pghv.wall.msg.connector": "%s – Rechtsklick wechselt L/N",
+  "pghv.goggles.max_voltage": "Explodiert über %s V",
+  "pghv.subtitle.transformer.arc": "Lichtbogen schlägt über",
+  "pghv.subtitle.transformer.corona": "Hochspannung knistert",
+  "death.attack.pghv.arc": "%1$s kam einem Hochspannungstrafo zu nahe",
+  "death.attack.pghv.arc.player": "%1$s kam auf der Flucht vor %2$s einem Hochspannungstrafo zu nahe"
 }

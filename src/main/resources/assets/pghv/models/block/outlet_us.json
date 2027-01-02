@@ -3,79 +3,276 @@
   "parent": "block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "t": "pghv:block/outlet_us",
+    "ous": "pghv:block/outlet_us",
+    "wparts": "pghv:block/wall_parts",
     "particle": "pghv:block/outlet_us"
   },
   "elements": [
     {
-      "name": "plate",
-      "from": [
-        4,
-        2,
-        14
-      ],
-      "to": [
-        12,
-        14,
-        16
-      ],
+      "name": "platte",
+      "from": [4, 2, 15.5],
+      "to": [12, 14, 16],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            8,
-            12
-          ],
-          "texture": "#t"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            8,
-            12
-          ],
-          "texture": "#t"
-        },
-        "up": {
-          "uv": [
-            0,
-            12,
-            8,
-            14
-          ],
-          "texture": "#t"
-        },
-        "down": {
-          "uv": [
-            0,
-            12,
-            8,
-            14
-          ],
-          "texture": "#t"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            10,
-            12
-          ],
-          "texture": "#t",
-          "rotation": 90
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            10,
-            12
-          ],
-          "texture": "#t",
-          "rotation": 90
-        }
+        "north": {"uv": [3.5, 0, 7.5, 12], "texture": "#ous"},
+        "south": {"uv": [3.5, 0, 7.5, 12], "texture": "#ous"},
+        "east": {"uv": [8, 4.5, 14, 4.75], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [8, 4.5, 14, 4.75], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [8, 4, 12, 4.25], "texture": "#wparts"},
+        "down": {"uv": [8, 5.25, 12, 5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schild_o",
+      "from": [4.5, 11, 14.5],
+      "to": [11.5, 12.75, 15.5],
+      "faces": {
+        "north": {"uv": [0, 0.75, 3.5, 2.5], "texture": "#ous"},
+        "east": {"uv": [0, 1, 0.875, 1.5], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.875, 1.5], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 3.5, 1], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schild_oo",
+      "from": [5.5, 12.75, 14.5],
+      "to": [10.5, 13.5, 15.5],
+      "faces": {
+        "north": {"uv": [0.5, 0, 3, 0.75], "texture": "#ous"},
+        "east": {"uv": [0, 1, 0.375, 1.5], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.375, 1.5], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 2.5, 1], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schild_u",
+      "from": [4.5, 3.25, 14.5],
+      "to": [11.5, 5, 15.5],
+      "faces": {
+        "north": {"uv": [0, 8.5, 3.5, 10.25], "texture": "#ous"},
+        "east": {"uv": [0, 2, 0.875, 2.5], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 2, 0.875, 2.5], "texture": "#wparts", "rotation": 270},
+        "down": {"uv": [0, 3, 3.5, 2.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schild_uu",
+      "from": [5.5, 2.5, 14.5],
+      "to": [10.5, 3.25, 15.5],
+      "faces": {
+        "north": {"uv": [0.5, 10.25, 3, 11], "texture": "#ous"},
+        "east": {"uv": [0, 2, 0.375, 2.5], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 2, 0.375, 2.5], "texture": "#wparts", "rotation": 270},
+        "down": {"uv": [0, 3, 2.5, 2.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schild_l",
+      "from": [11, 5, 14.5],
+      "to": [11.5, 11, 15.5],
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.25, 8.5], "texture": "#ous"},
+        "east": {"uv": [0, 1, 3, 1.5], "texture": "#wparts", "rotation": 90}
+      }
+    },
+    {
+      "name": "schild_r",
+      "from": [4.5, 5, 14.5],
+      "to": [5, 11, 15.5],
+      "faces": {
+        "north": {"uv": [3.25, 2.5, 3.5, 8.5], "texture": "#ous"},
+        "west": {"uv": [0, 2, 3, 2.5], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "einsatz_o",
+      "from": [6, 11, 13.5],
+      "to": [10, 11.75, 15.4],
+      "faces": {
+        "north": {"uv": [7.75, 6, 9.75, 6.375], "texture": "#wparts"},
+        "up": {"uv": [8, 0.5, 10, 1.45], "texture": "#wparts"},
+        "down": {"uv": [8, 2.45, 10, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "einsatz_u",
+      "from": [6, 4.25, 13.5],
+      "to": [10, 5, 15.4],
+      "faces": {
+        "north": {"uv": [7.75, 8, 9.75, 8.375], "texture": "#wparts"},
+        "up": {"uv": [8, 1.5, 10, 2.45], "texture": "#wparts"},
+        "down": {"uv": [8, 2.95, 10, 2], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "einsatz_l",
+      "from": [10.5, 5.5, 13.5],
+      "to": [11.25, 10.5, 15.4],
+      "faces": {
+        "north": {"uv": [7.5, 7, 10, 7.375], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [8, 1, 10.5, 1.95], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [8, 1.5, 10.5, 2.45], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "einsatz_r",
+      "from": [4.75, 5.5, 13.5],
+      "to": [5.5, 10.5, 15.4],
+      "faces": {
+        "north": {"uv": [7.5, 9, 10, 9.375], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [8, 1.5, 10.5, 2.45], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [8, 1.5, 10.5, 2.45], "texture": "#wparts", "rotation": 270}
+      }
+    },
+    {
+      "name": "einsatz_ol",
+      "from": [9.7411, 10.375, 13.52],
+      "to": [11.5089, 11.125, 15.4],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [10.625, 11.125, 8]
+      },
+      "faces": {
+        "north": {"uv": [8.25, 6.5, 9.1339, 6.875], "texture": "#wparts"},
+        "up": {"uv": [8, 0.5, 8.8839, 1.44], "texture": "#wparts"},
+        "down": {"uv": [8, 2.44, 8.8839, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "einsatz_or",
+      "from": [4.4911, 10.375, 13.52],
+      "to": [6.2589, 11.125, 15.4],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [5.375, 11.125, 8]
+      },
+      "faces": {
+        "north": {"uv": [8.25, 9.5, 9.1339, 9.875], "texture": "#wparts"},
+        "up": {"uv": [8, 1, 8.8839, 1.94], "texture": "#wparts"},
+        "down": {"uv": [8, 2.44, 8.8839, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "einsatz_ul",
+      "from": [9.7411, 4.875, 13.52],
+      "to": [11.5089, 5.625, 15.4],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [10.625, 4.875, 8]
+      },
+      "faces": {
+        "north": {"uv": [8.25, 7.5, 9.1339, 7.875], "texture": "#wparts"},
+        "up": {"uv": [8, 1.5, 8.8839, 2.44], "texture": "#wparts"},
+        "down": {"uv": [8, 2.44, 8.8839, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "einsatz_ur",
+      "from": [4.4911, 4.875, 13.52],
+      "to": [6.2589, 5.625, 15.4],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [5.375, 4.875, 8]
+      },
+      "faces": {
+        "north": {"uv": [8.25, 8.5, 9.1339, 8.875], "texture": "#wparts"},
+        "up": {"uv": [8, 1.5, 8.8839, 2.44], "texture": "#wparts"},
+        "down": {"uv": [8, 2.94, 8.8839, 2], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "boden",
+      "from": [5.25, 4.75, 15.4],
+      "to": [10.75, 11.25, 15.5],
+      "faces": {
+        "north": {"uv": [7.625, 0.25, 10.375, 6.75], "texture": "#ous"}
+      }
+    },
+    {
+      "name": "schlitz_l",
+      "from": [9, 7.5, 15.3],
+      "to": [9.8, 9.9, 15.4],
+      "faces": {
+        "north": {"uv": [8, 5.5, 9.2, 5.9], "texture": "#wparts", "rotation": 90}
+      }
+    },
+    {
+      "name": "schlitz_r",
+      "from": [6.2, 7.9, 15.3],
+      "to": [7, 9.9, 15.4],
+      "faces": {
+        "north": {"uv": [8, 5.5, 9, 5.9], "texture": "#wparts", "rotation": 90}
+      }
+    },
+    {
+      "name": "erdloch",
+      "from": [7.4, 5.7, 15.3],
+      "to": [8.6, 6.8, 15.4],
+      "faces": {
+        "north": {"uv": [8, 5.5, 8.6, 6], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schraube_o",
+      "from": [7.45, 12, 14.2],
+      "to": [8.55, 13.1, 14.5],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [8, 12.55, 14.5]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.55, 1.05], "texture": "#wparts", "rotation": 90},
+        "east": {"uv": [0, 1, 0.55, 1.15], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.55, 1.15], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.55, 0.65], "texture": "#wparts"},
+        "down": {"uv": [0, 1.65, 0.55, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schraube_o_schlitz",
+      "from": [7.45, 12.41, 14.17],
+      "to": [8.55, 12.69, 14.2],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [8, 12.55, 14.5]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.55, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schraube_u",
+      "from": [7.45, 2.9, 14.2],
+      "to": [8.55, 4, 14.5],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [8, 3.45, 14.5]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.55, 1.05], "texture": "#wparts"},
+        "east": {"uv": [0, 1, 0.55, 1.15], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.55, 1.15], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.55, 0.65], "texture": "#wparts"},
+        "down": {"uv": [0, 1.65, 0.55, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schraube_u_schlitz",
+      "from": [7.45, 3.31, 14.17],
+      "to": [8.55, 3.59, 14.2],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [8, 3.45, 14.5]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.55, 2.64], "texture": "#wparts"}
       }
     }
   ]

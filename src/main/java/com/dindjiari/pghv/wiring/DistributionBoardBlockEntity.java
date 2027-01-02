@@ -120,6 +120,17 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
         return ratings[slot];
     }
 
+    /** Only the controller block checks (all blocks share L/N; one explosion per board). */
+    @Override
+    protected double measuredVoltage() {
+        return isController ? super.measuredVoltage() : 0;
+    }
+
+    @Override
+    protected float explosionPower() {
+        return 2.0f;
+    }
+
     public boolean isController() {
         return isController;
     }
@@ -152,6 +163,8 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
 
     public void setController(BlockPos ctrl, boolean self) {
         boolean changed = !ctrl.equals(controller) || self != isController;
+        if (isController && !self && level != null && level.getBlockEntity(ctrl) instanceof DistributionBoardBlockEntity next)
+            moveReadingTo(next);
         controller = ctrl.immutable();
         isController = self;
         if (changed) {
@@ -160,6 +173,23 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
             setChanged();
             sendData();
         }
+    }
+
+    /** The energy reading belongs to the board, not to the block: it moves on to the new controller. */
+    public void moveReadingTo(DistributionBoardBlockEntity next) {
+        if (next == this)
+            return;
+        if (next.monthIndex < monthIndex) {
+            next.monthIndex = monthIndex;
+            next.monthWh = 0;
+        }
+        if (next.monthIndex == monthIndex)
+            next.monthWh += monthWh;
+        next.energyWh += energyWh;
+        energyWh = 0;
+        monthWh = 0;
+        next.setChanged();
+        next.sendData();
     }
 
     /** All board blocks (from the controller's point of view). */
@@ -330,9 +360,9 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
         super.tick();
         if (level == null || level.isClientSide)
             return;
-        // fuses
+        // fuses; a contact closed since the last solver step (Deployer) still has its open-contact voltage: no current yet
         for (int s = 0; s < 4; ++s) {
-            if (placeClosed(s) && placeCurrent(s) > ratings[s]) {
+            if (placeClosed(s) && placeWires[s].isConverged() && placeCurrent(s) > ratings[s]) {
                 states[s] = 2;
                 placeWires[s].setState(false);
                 level.playSound(null, worldPosition, PghvSounds.FUSE_BLOW.get(), SoundSource.BLOCKS, 1.0f, 0.9f + level.random.nextFloat() * 0.2f);
@@ -340,7 +370,8 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
             }
         }
         if (isController && linkL != null) {
-            double il = finite(linkL.current()), in = finite(linkN.current());
+            boolean solved = linkL.isConverged() && linkN.isConverged();
+            double il = solved ? finite(linkL.current()) : 0, in = solved ? finite(linkN.current()) : 0;
             // RCD
             if (linkL.getState() && Math.abs(Math.abs(il) - Math.abs(in)) > RCD_TRIP && hasRcd()) {
                 for (BlockPos p : board())
@@ -409,9 +440,13 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
     // ---- bus between neighbouring blocks ----
 
     private void maintainBus() {
-        Direction facing = getBlockState().getValue(DistributionBoardBlock.HORIZONTAL_FACING);
-        busUp = maintain(busUp, getBlockState().getValue(DistributionBoardBlock.UP) ? worldPosition.above() : null);
-        busRight = maintain(busRight, getBlockState().getValue(DistributionBoardBlock.RIGHT)
+        // From the level: after /setblock the cached state lacks the connections BoardStructure set while placing.
+        BlockState state = level.getBlockState(worldPosition);
+        if (!(state.getBlock() instanceof DistributionBoardBlock))
+            return;
+        Direction facing = state.getValue(DistributionBoardBlock.HORIZONTAL_FACING);
+        busUp = maintain(busUp, state.getValue(DistributionBoardBlock.UP) ? worldPosition.above() : null);
+        busRight = maintain(busRight, state.getValue(DistributionBoardBlock.RIGHT)
                 ? worldPosition.relative(BoardStructure.right(facing)) : null);
     }
 
@@ -421,8 +456,14 @@ public class DistributionBoardBlockEntity extends WallDeviceBlockEntity {
             drop(wires);
             return null;
         }
-        if (wires != null)
-            return wires;
+        if (wires != null) {
+            boolean attached = true;
+            for (int t = 0; t < 4; ++t)
+                attached &= attached(level, wires[t], new BlockWireEndpoint(worldPosition, t), new BlockWireEndpoint(other, t));
+            if (attached)
+                return wires;
+            drop(wires);
+        }
         ElectricWire[] w = new ElectricWire[4];
         try {
             for (int t = 0; t < 4; ++t) {

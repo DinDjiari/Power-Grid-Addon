@@ -3,79 +3,109 @@
   "parent": "block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "door": "pghv:block/board_door",
-    "frame": "pghv:block/board_frame",
-    "rail": "pghv:block/board_rail",
+    "wparts": "pghv:block/wall_parts",
+    "bframe": "pghv:block/board_frame",
     "particle": "pghv:block/board_door"
   },
   "elements": [
     {
       "name": "f",
-      "from": [
-        0,
-        15,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        7
-      ],
+      "from": [0, 15, 0],
+      "to": [16, 16, 7],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            1
-          ],
-          "texture": "#frame"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            1
-          ],
-          "texture": "#frame"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            7,
-            1
-          ],
-          "texture": "#frame"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            7,
-            1
-          ],
-          "texture": "#frame"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            7
-          ],
-          "texture": "#frame"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            7
-          ],
-          "texture": "#frame"
-        }
+        "north": {"uv": [0, 3.5, 8, 4], "texture": "#wparts"},
+        "up": {"uv": [8, 0, 12, 7], "texture": "#bframe"},
+        "down": {"uv": [4, 0, 8, 7], "texture": "#bframe"}
+      }
+    },
+    {
+      "name": "stab",
+      "from": [3, 15, -0.2],
+      "to": [13, 15.4, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 5, 0.7], "texture": "#wparts"},
+        "up": {"uv": [0, 0.5, 5, 0.6], "texture": "#wparts"},
+        "down": {"uv": [0, 1.6, 5, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schelle_l",
+      "from": [13, 15, -0.35],
+      "to": [16, 16, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 1.5, 1], "texture": "#wparts"},
+        "up": {"uv": [0, 0.5, 1.5, 0.675], "texture": "#wparts"},
+        "down": {"uv": [0, 1.675, 1.5, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schraube_l",
+      "from": [13.9, 15.15, -0.45],
+      "to": [14.6, 15.85, -0.35],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [14.25, 15.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts"},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schraube_l_schlitz",
+      "from": [13.9, 15.36, -0.48],
+      "to": [14.6, 15.64, -0.45],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [14.25, 15.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schelle_r",
+      "from": [0, 15, -0.35],
+      "to": [3, 16, 0],
+      "faces": {
+        "north": {"uv": [0, 0.5, 1.5, 1], "texture": "#wparts"},
+        "up": {"uv": [0, 0.5, 1.5, 0.675], "texture": "#wparts"},
+        "down": {"uv": [0, 1.675, 1.5, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schraube_r",
+      "from": [1.4, 15.15, -0.45],
+      "to": [2.1, 15.85, -0.35],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [1.75, 15.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 0.5, 0.35, 0.85], "texture": "#wparts"},
+        "east": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 90},
+        "west": {"uv": [0, 1, 0.35, 1.05], "texture": "#wparts", "rotation": 270},
+        "up": {"uv": [0, 0.5, 0.35, 0.55], "texture": "#wparts"},
+        "down": {"uv": [0, 1.55, 0.35, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "schraube_r_schlitz",
+      "from": [1.4, 15.36, -0.48],
+      "to": [2.1, 15.64, -0.45],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [1.75, 15.5, -0.35]
+      },
+      "faces": {
+        "north": {"uv": [0, 2.5, 0.35, 2.64], "texture": "#wparts"}
       }
     }
   ]

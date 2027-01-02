@@ -3,79 +3,37 @@
   "parent": "block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "door": "pghv:block/board_door",
-    "frame": "pghv:block/board_frame",
-    "rail": "pghv:block/board_rail",
+    "brail": "pghv:block/board_rail",
+    "wparts": "pghv:block/wall_parts",
     "particle": "pghv:block/board_door"
   },
   "elements": [
     {
-      "name": "rail",
-      "from": [
-        0,
-        7,
-        6
-      ],
-      "to": [
-        16,
-        9,
-        7
-      ],
+      "name": "rail_o",
+      "from": [0, 8.25, 6],
+      "to": [16, 9, 6.35],
       "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#rail"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            2
-          ],
-          "texture": "#rail"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#rail"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            1,
-            2
-          ],
-          "texture": "#rail"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            1
-          ],
-          "texture": "#rail"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            1
-          ],
-          "texture": "#rail"
-        }
+        "north": {"uv": [0, 0, 16, 0.75], "texture": "#brail"},
+        "up": {"uv": [0, 0.5, 8, 0.675], "texture": "#wparts"},
+        "down": {"uv": [0, 1.675, 8, 1.5], "texture": "#wparts"}
+      }
+    },
+    {
+      "name": "rail",
+      "from": [0, 7.5, 6.35],
+      "to": [16, 8.5, 7],
+      "faces": {
+        "north": {"uv": [0, 1, 16, 2], "texture": "#brail"}
+      }
+    },
+    {
+      "name": "rail_u",
+      "from": [0, 7, 6],
+      "to": [16, 7.75, 6.35],
+      "faces": {
+        "north": {"uv": [0, 2, 16, 2.75], "texture": "#brail"},
+        "up": {"uv": [0, 1.5, 8, 1.675], "texture": "#wparts"},
+        "down": {"uv": [0, 2.675, 8, 2.5], "texture": "#wparts"}
       }
     }
   ]

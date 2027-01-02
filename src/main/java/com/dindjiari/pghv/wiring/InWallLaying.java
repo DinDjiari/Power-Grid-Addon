@@ -30,9 +30,11 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -98,7 +100,7 @@ public final class InWallLaying {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        if (!isWire(stack))
+        if (!isWire(stack) || event.getEntity().isSpectator()) // the event also fires for spectators
             return;
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
@@ -106,9 +108,27 @@ public final class InWallLaying {
         CompoundTag laying = stack.get(PghvDataComponents.INWALL_LAYING.get());
         var state = level.getBlockState(pos);
         boolean device = state.getBlock() instanceof WallDeviceBlock<?>;
-        if (laying == null && (!device || ((WallDeviceBlock<?>) state.getBlock()).terminalAt(state,
-                event.getHitVec().getLocation().subtract(Vec3.atLowerCornerOf(pos))) != null))
-            return; // Power Grid's normal wire handling (also on the visible terminals of the wall box)
+        if (laying == null && !device)
+            return; // Power Grid's normal wire handling
+        if (laying == null) {
+            // On a wall device the insulated wire starts an in-wall cable, also when the visible pins of the wall box
+            // are hit (Tom: "Kabel lassen sich nicht in die Wand legen"). Normal Power Grid wire: wall connector, or
+            // sneak + click on a visible terminal.
+            WallDeviceBlock<?> block = (WallDeviceBlock<?>) state.getBlock();
+            Vec3 hitLocal = event.getHitVec().getLocation().subtract(Vec3.atLowerCornerOf(pos));
+            if (block.isOnWallConnector(state, hitLocal))
+                return;
+            if (player.isShiftKeyDown() && block.terminalAt(state, hitLocal) != null) {
+                if (event.getHand() != InteractionHand.MAIN_HAND)
+                    return; // Power Grid wires are laid with the main hand only
+                // Power Grid's wire item ignores sneaking players: hand the click to its terminal logic directly.
+                InteractionResult result = block.onWire(state, new UseOnContext(player, event.getHand(), event.getHitVec()));
+                event.setCanceled(true);
+                event.setCancellationResult(result.consumesAction() ? InteractionResult.sidedSuccess(level.isClientSide)
+                        : InteractionResult.FAIL);
+                return;
+            }
+        }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
         if (level.isClientSide)
@@ -137,7 +157,7 @@ public final class InWallLaying {
     /** Right-click with an empty hand on the wall connector of a wall device switches it between L and N. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickWallConnector(PlayerInteractEvent.RightClickBlock event) {
-        if (!event.getItemStack().isEmpty() || event.getEntity().isShiftKeyDown())
+        if (!event.getItemStack().isEmpty() || event.getEntity().isShiftKeyDown() || event.getEntity().isSpectator())
             return;
         Level level = event.getLevel();
         BlockPos pos = event.getPos();
@@ -270,8 +290,9 @@ public final class InWallLaying {
         }
         stack.remove(PghvDataComponents.INWALL_LAYING.get());
         if (!creative) {
+            Item wire = stack.getItem(); // read once: the held stack may shrink to 0 and then reports air
             if (player != null)
-                ContainerHelper.clearOrCountMatchingItems(player.getInventory(), s -> s.is(stack.getItem()), wires, false);
+                ContainerHelper.clearOrCountMatchingItems(player.getInventory(), s -> s.is(wire), wires, false);
             else
                 stack.shrink(wires);
         }
@@ -288,17 +309,36 @@ public final class InWallLaying {
             stack = player.getOffhandItem();
             t = laying(stack);
         }
-        if (t == null)
+        if (t == null || player.isSpectator())
             return;
         ServerLevel level = player.serverLevel();
-        if (!level.isLoaded(target) || player.distanceToSqr(Vec3.atCenterOf(target)) > 64 * 64)
+        // Same reach as a normal click: the client sends the block under the crosshair.
+        if (!level.isLoaded(target) || !player.canInteractWithBlock(target, 1.0))
             return;
+        if (!t.getString("D").equals(level.dimension().location().toString())) {
+            stack.remove(PghvDataComponents.INWALL_LAYING.get());
+            msg(player, "pghv.wall.msg.invalid_start", ChatFormatting.RED);
+            return;
+        }
         if (!isTarget(level, target)) {
             msg(player, "pghv.wall.msg.no_target", ChatFormatting.RED);
             return;
         }
         BlockPos startPos = start(t);
         List<Vec3> pts = points(t);
+        // Straight to the target is already too long: no route can be shorter, do not search (nor load chunks for it).
+        List<Vec3> straight = new ArrayList<>();
+        straight.add(Vec3.atCenterOf(startPos));
+        straight.addAll(pts);
+        straight.add(Vec3.atCenterOf(target));
+        if (InWallCable.length(straight) > MAX_LENGTH) {
+            msg(player, "pghv.wall.msg.too_long", ChatFormatting.RED, (int) MAX_LENGTH);
+            return;
+        }
+        if (!level.isLoaded(startPos)) {
+            msg(player, "pghv.wall.msg.no_route", ChatFormatting.RED);
+            return;
+        }
         BlockPos from = pts.isEmpty() ? InWallRouting.anchor(level, startPos) : BlockPos.containing(pts.get(pts.size() - 1));
         BlockPos to = InWallRouting.anchor(level, target);
         List<BlockPos> path = InWallRouting.route(level, from, to);

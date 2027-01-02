@@ -18,11 +18,14 @@
  */
 package com.dindjiari.pghv.block;
 
+import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.block.IBE;
 import com.dindjiari.pghv.block.entity.HvCoolingFanBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.dindjiari.pghv.block.entity.CoolingFanPartBlockEntity;
 import com.dindjiari.pghv.block.entity.CoolingFanTopBlockEntity;
 import com.dindjiari.pghv.registry.PghvBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -43,6 +46,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -83,7 +87,8 @@ import org.patryk3211.powergrid.utility.PlayerUtilities;
  *           terminal 4 = control x 11..14. Click area of the socket plate (wrench: servo direction) x 1..15, y 0..5.
  *   The brass fan therefore has 5 terminals, the andesite fan 2 (terminalCount() is per block instance).
  */
-public class HvCoolingFanBlock extends ElectricBlock implements IBE<HvCoolingFanBlockEntity> {
+public class HvCoolingFanBlock extends ElectricBlock
+        implements IBE<HvCoolingFanBlockEntity>, SpecialBlockItemRequirement {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
     public static final IntegerProperty SLOT = IntegerProperty.create("slot", 0, 2);
@@ -295,6 +300,10 @@ public class HvCoolingFanBlock extends ElectricBlock implements IBE<HvCoolingFan
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level.isClientSide)
             return;
+        // Create's schematic printers place every part themselves (without an item for parts 1..3). Completing the
+        // fan from such a part would make them skip the main part and lose its saved speed setting.
+        if (state.getValue(PART) != 0 && (stack == null || stack.isEmpty()))
+            return;
         Direction facing = state.getValue(FACING);
         BlockPos main = mainPos(pos, state);
         for (int part = 0; part < 4; ++part) {
@@ -302,6 +311,13 @@ public class HvCoolingFanBlock extends ElectricBlock implements IBE<HvCoolingFan
             if (!cell.equals(pos))
                 level.setBlockAndUpdate(cell, state.setValue(PART, part));
         }
+    }
+
+    /** Schematicannon: the whole 2x2 fan costs one item (main part), the same as it drops. */
+    @Override
+    public ItemRequirement getRequiredItems(BlockState state, @Nullable BlockEntity blockEntity) {
+        return state.getValue(PART) == 0 ? new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, asItem())
+                : ItemRequirement.NONE;
     }
 
     @Override
@@ -362,6 +378,14 @@ public class HvCoolingFanBlock extends ElectricBlock implements IBE<HvCoolingFan
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    /** Mirroring swaps left and right, so the two columns (part bit 0) change places. */
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        if (mirror == Mirror.NONE)
+            return state;
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(PART, state.getValue(PART) ^ 1);
     }
 
     @Override
@@ -511,7 +535,7 @@ public class HvCoolingFanBlock extends ElectricBlock implements IBE<HvCoolingFan
         if (part >= 2) // upper cells carry the speed value box on top of the fan
             return new CoolingFanTopBlockEntity(brass ? PghvBlockEntities.BRASS_COOLING_FAN_TOP.get()
                     : PghvBlockEntities.COOLING_FAN_TOP.get(), pos, state);
-        return null;
+        return new CoolingFanPartBlockEntity(PghvBlockEntities.COOLING_FAN_PART.get(), pos, state);
     }
 
     /** Ticks both the main block entity and the value-box block entities of the upper cells. */

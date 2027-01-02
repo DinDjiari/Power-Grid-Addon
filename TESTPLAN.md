@@ -35,7 +35,7 @@ Bitte die Punkte der Reihe nach abhaken. Fehlerausgaben (Gradle oder `logs/lates
 - [ ] Wertebox/Menü wie Creates Rotation Speed Controller, aber in %: 0..100 % in 1-%-Schritten (Board mit 10er-Marken), Standard 100 %, Wertefeld oben mittig auf dem Lüfter (beide oberen Hälften anklickbar); weniger Prozent = weniger Leistung (R = 192 Ω / s²)
 - [ ] Goggles: Drehzahl, Spannung/Leistung, "Kühlt: Trafo, NN °C" bzw. "Kein Trafo"
 - [ ] Am Standard-Medium-Trafo (original Textur) vor/hinter die große Fläche setzen: Temperatur sinkt bei Last schneller als ohne Lüfter; zwei Lüfter (vorne+hinten) kühlen additiv
-- [ ] Luftstrom: Spieler/Mobs/Items vor dem Lüfter werden in Blickrichtung weggeblasen, Stärke folgt der Drehzahl; ohne Strom kein Wind
+- [ ] Luftstrom: Spieler/Mobs/Items vor dem Lüfter werden in Blickrichtung weggeblasen, Stärke folgt der Drehzahl; ohne Strom kein Wind; Luftpartikel kommen aus allen vier Feldern
 - [ ] Welt speichern/laden: Drehzahl und Position (Slot) bleiben erhalten
 
 ## 3b. Erdkabel (Mehrleiter)
@@ -45,7 +45,7 @@ Bitte die Punkte der Reihe nach abhaken. Fehlerausgaben (Gradle oder `logs/lates
 - [ ] Rezept Kabelbox (3× Wire Connector, Kupferblech, Kupfergehäuse, Eisenblech) funktioniert, Rezeptbuch zeigt alle drei Rezepte
 - [ ] Kabelbox platzieren: Buchse zeigt vom Spieler weg (Schleichen: zum Spieler)
 - [ ] Rechtsklick mit Erdkabel auf Box A → Meldung „Kabel begonnen“; Rechtsklick auf Boden setzt Ankerpunkte (auch höher/tiefer); Rechtsklick auf Box B verbindet
-- [ ] Segmente liegen sichtbar am Boden, Ecken und Steigungen korrekt verbunden; in festen Blöcken unsichtbar; Boxen drehen die Buchse zum Kabel
+- [ ] Segmente liegen sichtbar am Boden, Ecken als weiche Bögen, Steigungen ohne Fuge verbunden; in festen Blöcken unsichtbar; Boxen drehen die Buchse zum Kabel
 - [ ] Verbrauch = Länge in Blöcken (aus Hand + Inventar), Kreativ ohne Verbrauch; zu wenig Kabel → Meldung
 - [ ] Anschlusskappen der Boxen in Aderfarben (Kupfer/Eisen/Gold)
 - [ ] Je Ader leitet Terminal i von Box A zu Terminal i von Box B (mit Multimeter/Voltmeter prüfen); Widerstand steigt mit Länge, Eisenader höher
@@ -56,7 +56,7 @@ Bitte die Punkte der Reihe nach abhaken. Fehlerausgaben (Gradle oder `logs/lates
 
 ## 3c. Überhitzungsschutz (Messing-Lüfter + Servo + Datenkabel)
 Spezifikation: `docs/UEBERHITZUNGSSCHUTZ_SPEZIFIKATION.md`. Automatisch: `OverheatProtectionTests` (Hysterese, Spannungen, Schraubenschlüssel, Datenkabel, Ende-zu-Ende Servo + HV-Schalter).
-- [ ] Rezept: Kupferdraht + Eisendraht + Golddraht formlos → 1 Datenkabel; Item im Creative-Tab, Icon sichtbar
+- [ ] Rezept: Kupferdraht + Eisendraht + Golddraht + Redstone formlos → 1 Datenkabel; ohne Redstone → 2 blanke Erdkabel Kupfer/Eisen/Gold; Item im Creative-Tab, Icon sichtbar
 - [ ] Messing-Lüfter Teil 1 (von vorn unten rechts): Steckdose mit 3 Connectoren in allen 3 Slots und 4 Richtungen; Highlight/Name beim Anvisieren: „Servo +48 V“ (rot), „Servo −“ (blau), „Steuersignal“ (grün); Andesit-Lüfter ohne Steckdose
 - [ ] Datenkabel: Rechtsklick auf Messing-Lüfter → Meldung „Steckdose gewählt“, Item glänzt; Rechtsklick auf Servo → 3 Drähte (Kupfer/Eisen/Gold) hängen zwischen den richtigen Connectoren; 1 Datenkabel weg (Kreativ: nicht)
 - [ ] Über 16 Blöcke → Meldung „zu lang“, nichts verbraucht; Schleichen + Rechtsklick in die Luft bricht ab; Andesit-Lüfter → „nur Messing-Lüfter hat eine Steckdose“
@@ -79,7 +79,7 @@ Spezifikation: `docs/UEBERHITZUNGSSCHUTZ_SPEZIFIKATION.md`. Automatisch: `Overhe
 - [ ] Log: keine Fehler zu `pghv:ponder/*.nbt` oder fehlenden Lang-Keys
 
 ## 4. Texturen und Optik
-- [ ] Lüfter: Creates Lüftertextur auf 2×2 vergrößert (Create-Texturen laden, kein lila-schwarz), 2 kleine Keramik-Connectoren unten links (Polarität per Highlight), durchsichtig; Standard-Trafo behält seine Originaltextur
+- [ ] Lüfter: eigenes Aussehen in Andesit bzw. Messing (Texturen laden, kein lila-schwarz), 2 kleine Keramik-Connectoren unten links (Polarität per Highlight), durchsichtig; Standard-Trafo behält seine Originaltextur
 - [ ] Lüfter bläst aus allen 4 Zellen (Entity vor jeder Zelle wird weggeschoben)
 - [ ] Gauge-Skala lesbar
 - [ ] Lichtwert des Rotors passt zur Umgebung
@@ -102,3 +102,17 @@ Spezifikation: `docs/UEBERHITZUNGSSCHUTZ_SPEZIFIKATION.md`. Automatisch: `Overhe
 - [ ] Lüfter Andesit 0 → 100 %: Laufgeräusch wird lauter und höher, bei 0 % blendet es aus; Messing bei voller Kühlung höher
 - [ ] Lüfter abbauen oder Welt verlassen: Geräusch hört sofort auf, kein Dauerton
 - [ ] Untertitel (Einstellungen → Musik & Geräusche → Untertitel) deutsch und englisch vorhanden
+
+## Überspannung (Branch feature/ueberspannung)
+- [ ] Kreativ-Quelle 230 V an Schuko-Steckdose: nichts passiert. Auf 500 V stellen: Rauch/Funken, nach ~2 s Explosion, kein Drop.
+- [ ] Kühllüfter an 600 V: explodiert, alle 4 Teile weg. An 240 V: läuft normal.
+- [ ] Goggles zeigen „Explodiert über … V“. Config `breakBlocks = true`: Explosion zerstört auch Wandblöcke.
+
+## Lichtbogen am Trafo (docs/LICHTBOGEN_SPEZIFIKATION.md)
+- [ ] Mittlerer Trafo mit 20 kV am Ausgang, Überlebensmodus: bei etwa 3 Blöcken knistert und funkt der Anschluss,
+      bei etwa 2 Blöcken schlägt der Bogen über (gut 4 Herzen ohne Rüstung, Rückstoß weg vom Trafo).
+- [ ] 110 kV: Bogen schon bei 5 Blöcken. Unter 10 kV passiert nichts.
+- [ ] Erdungsstab oder Blitzableiter neben den Trafo stellen: Bogen springt in den Stab, niemand wird verletzt.
+- [ ] Mauer oder Glas zwischen Anschluss und Spieler: kein Bogen.
+- [ ] Kreativmodus: Bogen sichtbar, kein Schaden. (Der kleine Trafo brennt schon ab etwa 7 kV durch, mit mittlerem testen.)
+- [ ] Ton und Untertitel („Lichtbogen schlägt über“, „Hochspannung knistert“), Todesmeldung deutsch und englisch.

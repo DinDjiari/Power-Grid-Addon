@@ -32,38 +32,44 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Shapeless: any 3 bare Power Grid wires -> bare multi-core cable. Cores keep the grid order.
  * Matching uses Power Grid's wire registry (so wires of other addons work too); the
  * {@code wires} ingredient is only used for the recipe book display.
+ *
+ * Extends ShapedRecipe (the grid layout is still free, see {@link #matches}) because Create's mechanical
+ * mixer processes every other crafting recipe and then only knows {@link #getResultItem}, which would turn
+ * any wire into copper. The 2x2 pattern is the layout shown and placed by the recipe book.
  */
-public class CableAssemblyRecipe implements CraftingRecipe {
+public class CableAssemblyRecipe extends ShapedRecipe {
     public static final MapCodec<CableAssemblyRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(r -> r.category),
+            CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(CableAssemblyRecipe::category),
             Ingredient.CODEC_NONEMPTY.fieldOf("wires").forGetter(r -> r.wires),
             Codec.intRange(1, 64).optionalFieldOf("count", 2).forGetter(r -> r.count)
     ).apply(instance, CableAssemblyRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, CableAssemblyRecipe> STREAM_CODEC = StreamCodec.composite(
-            CraftingBookCategory.STREAM_CODEC, r -> r.category,
+            CraftingBookCategory.STREAM_CODEC, CableAssemblyRecipe::category,
             Ingredient.CONTENTS_STREAM_CODEC, r -> r.wires,
             ByteBufCodecs.VAR_INT, r -> r.count,
             CableAssemblyRecipe::new);
 
-    private final CraftingBookCategory category;
     private final Ingredient wires;
     private final int count;
 
     public CableAssemblyRecipe(CraftingBookCategory category, Ingredient wires, int count) {
-        this.category = category;
+        super("", category, new ShapedRecipePattern(2, 2,
+                NonNullList.of(Ingredient.EMPTY, wires, wires, wires, Ingredient.EMPTY), Optional.empty()), result(count));
         this.wires = wires;
         this.count = count;
     }
@@ -102,26 +108,11 @@ public class CableAssemblyRecipe implements CraftingRecipe {
         return width * height >= CableCores.COUNT;
     }
 
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
+    /** Displayed result; the real cores are set in {@link #assemble}. */
+    private static ItemStack result(int count) {
         ItemStack out = new ItemStack(PghvItems.BARE_CABLE.get(), count);
         out.set(PghvDataComponents.CABLE_CORES.get(), CableCores.DEFAULT);
         return out;
-    }
-
-    @Override
-    public NonNullList<Ingredient> getIngredients() {
-        return NonNullList.of(Ingredient.EMPTY, wires, wires, wires);
-    }
-
-    @Override
-    public CraftingBookCategory category() {
-        return category;
-    }
-
-    @Override
-    public boolean isSpecial() {
-        return false;
     }
 
     @Override

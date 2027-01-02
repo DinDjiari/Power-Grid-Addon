@@ -18,6 +18,7 @@ package com.dindjiari.pghv.registry;
 import com.dindjiari.pghv.Pghv;
 import com.dindjiari.pghv.block.entity.CableBoxBlockEntity;
 import com.dindjiari.pghv.block.entity.CableSegmentBlockEntity;
+import com.dindjiari.pghv.block.entity.CoolingFanPartBlockEntity;
 import com.dindjiari.pghv.block.entity.CoolingFanTopBlockEntity;
 import com.dindjiari.pghv.block.entity.HvCoolingFanBlockEntity;
 import com.dindjiari.pghv.block.entity.HvVoltmeterBlockEntity;
@@ -47,6 +48,13 @@ public class PghvBlockEntities {
             BLOCK_ENTITIES.register("cooling_fan_top", () -> BlockEntityType.Builder
                     .of((pos, state) -> new CoolingFanTopBlockEntity(PghvBlockEntities.COOLING_FAN_TOP.get(), pos, state),
                             PghvBlocks.COOLING_FAN.get())
+                    .build(null));
+
+    /** Lower right cell of both fans (no own data, source of its air particles). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoolingFanPartBlockEntity>> COOLING_FAN_PART =
+            BLOCK_ENTITIES.register("cooling_fan_part", () -> BlockEntityType.Builder
+                    .of((pos, state) -> new CoolingFanPartBlockEntity(PghvBlockEntities.COOLING_FAN_PART.get(), pos, state),
+                            PghvBlocks.COOLING_FAN.get(), PghvBlocks.BRASS_COOLING_FAN.get())
                     .build(null));
 
     /**

@@ -16,6 +16,7 @@
 package com.dindjiari.pghv.registry;
 
 import com.dindjiari.pghv.Pghv;
+import com.dindjiari.pghv.cable.CableCores;
 import com.dindjiari.pghv.item.BareCableItem;
 import com.dindjiari.pghv.item.DataCableItem;
 import com.dindjiari.pghv.item.UndergroundCableItem;
@@ -67,11 +68,16 @@ public class PghvItems {
             ITEMS.registerSimpleBlockItem("cable_box", PghvBlocks.CABLE_BOX, new Item.Properties());
 
     public static final DeferredItem<BareCableItem> BARE_CABLE =
-            ITEMS.register("bare_cable", () -> new BareCableItem(new Item.Properties()));
+            ITEMS.register("bare_cable", () -> new BareCableItem(cableProperties()));
 
     public static final DeferredItem<UndergroundCableItem> UNDERGROUND_CABLE =
-            ITEMS.register("underground_cable", () -> new UndergroundCableItem(new Item.Properties()));
+            ITEMS.register("underground_cable", () -> new UndergroundCableItem(cableProperties()));
 
     public static final DeferredItem<DataCableItem> DATA_CABLE =
             ITEMS.register("data_cable", () -> new DataCableItem(new Item.Properties()));
+
+    /** 3x copper by default, so a plain stack (recipe book, /give) equals a crafted copper cable. */
+    private static Item.Properties cableProperties() {
+        return new Item.Properties().component(PghvDataComponents.CABLE_CORES.get(), CableCores.DEFAULT);
+    }
 }

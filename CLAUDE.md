@@ -6,7 +6,7 @@ Umgebung: Windows (PowerShell). Gradle über `.\gradlew.bat`. Java 21 nötig.
 ## Was das ist
 NeoForge-1.21.1-Addon (Mod-ID `pghv`) für **Create: Power Grid 0.6.2** (Mod-ID `powergrid`) mit Create 6.0.10.
 Inhalt (Details in den Spezifikationen unter `docs/`):
-1. **HV-Voltmeter** (`hv_voltmeter`): Power-Grid-Voltmeter, nur Andesit→Messing umgefärbt; Messbereiche 20 kV / 200 kV / 2 MV.
+1. **HV-Voltmeter** (`hv_voltmeter`): Voltmeter wie das von Power Grid, eigenes Aussehen; Messbereiche 20 kV / 200 kV / 2 MV.
 2. **Trafo-Kühllüfter** Andesit (`cooling_fan`, feste Drehzahl 0–100 %) und Messing (`brass_cooling_fan`, regelt nach
    Trafo-Temperatur, Überhitzungsschutz über Datenkabel → Datenstecker-Box → Servo): `docs/MESSING_LUEFTER_SPEZIFIKATION.md`,
    `docs/UEBERHITZUNGSSCHUTZ_SPEZIFIKATION.md`.
@@ -16,6 +16,8 @@ Inhalt (Details in den Spezifikationen unter `docs/`):
 5. **Hausinstallation**: Hausanschlusskasten mit Hauptschalter, Zähler-/Sicherungskasten (bis 8×8, in der Wand) mit
    Power-Grid-Sicherungen, Power-Grid-Energiezähler, FI, Hauptschalter: `docs/HAUSINSTALLATION_SPEZIFIKATION.md`.
 6. **Ponder-Szenen** (EN/DE) für Lüfter und Kabelbox.
+
+Aussehen aller Teile (Stil, Paletten, Skripte): `docs/DESIGN_SPEZIFIKATION.md`.
 
 Neue Teile werden ohne Build geschrieben (kein Maven-Zugang). Ungeprüfte Annahmen: `docs/API_ANNAHMEN.md`. Testcheckliste: `TESTPLAN.md`.
 

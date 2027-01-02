@@ -113,13 +113,23 @@ public class DistributionBoardBlock extends WallDeviceBlock<DistributionBoardBlo
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         boolean gone = !state.is(newState.getBlock());
-        if (!level.isClientSide && gone && level.getBlockEntity(pos) instanceof DistributionBoardBlockEntity be)
+        DistributionBoardBlockEntity removed = null;
+        if (!level.isClientSide && gone && level.getBlockEntity(pos) instanceof DistributionBoardBlockEntity be) {
             be.dropModules();
+            removed = be;
+        }
         super.onRemove(state, level, pos, newState, moved);
         if (!level.isClientSide && gone) {
             Direction facing = state.getValue(HORIZONTAL_FACING);
             for (Direction d : new Direction[] { Direction.UP, Direction.DOWN, BoardStructure.left(facing), BoardStructure.right(facing) })
                 BoardStructure.refresh(level, pos.relative(d));
+            if (removed != null && removed.isController())
+                for (Direction d : new Direction[] { Direction.DOWN, BoardStructure.right(facing), BoardStructure.left(facing), Direction.UP })
+                    if (level.getBlockEntity(pos.relative(d)) instanceof DistributionBoardBlockEntity next
+                            && next.getBlockState().getValue(HORIZONTAL_FACING) == facing && next.controllerBe() != null) {
+                        removed.moveReadingTo(next.controllerBe());
+                        break;
+                    }
         }
     }
 

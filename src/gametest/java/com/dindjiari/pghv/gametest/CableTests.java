@@ -86,6 +86,11 @@ public class CableTests {
         PghvTestUtil.floor(helper);
         helper.setBlock(BOX_A, PghvBlocks.CABLE_BOX.get());
         helper.setBlock(BOX_B, PghvBlocks.CABLE_BOX.get());
+        return connect(helper, mode, items);
+    }
+
+    /** Lays the cable between the existing boxes A and B. */
+    private static FakePlayer connect(GameTestHelper helper, GameType mode, int items) {
         FakePlayer player = PghvTestUtil.player(helper, mode, new BlockPos(6, 1, 6));
         player.setItemInHand(InteractionHand.MAIN_HAND, cable(PghvItems.UNDERGROUND_CABLE.get(), MIXED, items));
         InteractionResult r1 = PghvTestUtil.use(helper, player, BOX_A, Direction.UP);
@@ -97,14 +102,24 @@ public class CableTests {
         return player;
     }
 
-    private static ElectricWire[] wires(CableBoxBlockEntity box) {
+    private static Object field(CableBoxBlockEntity box, String name) {
         try {
-            Field f = CableBoxBlockEntity.class.getDeclaredField("wires");
+            Field f = CableBoxBlockEntity.class.getDeclaredField(name);
             f.setAccessible(true);
-            return (ElectricWire[]) f.get(box);
+            return f.get(box);
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static ElectricWire[] wires(CableBoxBlockEntity box) {
+        return (ElectricWire[]) field(box, "wires");
+    }
+
+    /** Status shown in the goggles, as held by the server (this is what clients get). */
+    private static void assertLinked(GameTestHelper helper, String when) {
+        for (BlockPos pos : List.of(BOX_A, BOX_B))
+            helper.assertTrue((Boolean) field(helper.getBlockEntity(pos), "linked"), "box " + pos + " shows 'not loaded' " + when);
     }
 
     private static IElectricNode terminal(CableBoxBlockEntity box, int index) {
@@ -452,6 +467,62 @@ public class CableTests {
             helper.assertTrue(Math.abs(wires[2].current()) < 1e-3, "core 2 must carry no current, has " + wires[2].current());
             helper.succeed();
         });
+    }
+
+    // ---- goggles status ----
+
+    /** Cut and laid again from the same box without any load: box B must show the new connection. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)
+    public static void cableRelaidShowsLinked(GameTestHelper helper) {
+        lay(helper, GameType.SURVIVAL, LENGTH);
+        helper.runAfterDelay(30, () -> {
+            assertLinked(helper, "after laying");
+            FakePlayer breaker = PghvTestUtil.player(helper, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            PghvTestUtil.breakBlock(helper, breaker, innerCells().get(2));
+            assertBoxFree(helper, BOX_A);
+            connect(helper, GameType.SURVIVAL, LENGTH);
+        });
+        helper.runAfterDelay(60, () -> {
+            assertWires(helper, helper.getBlockEntity(BOX_A), helper.getBlockEntity(BOX_B));
+            assertLinked(helper, "after laying again");
+            PghvTestUtil.reload(helper, BOX_B); // back before the next status update of A
+        });
+        helper.runAfterDelay(90, () -> {
+            assertWires(helper, helper.getBlockEntity(BOX_A), helper.getBlockEntity(BOX_B));
+            assertLinked(helper, "after reloading B");
+            helper.succeed();
+        });
+    }
+
+    /** Currents below 0.5 A (60 W lamp at 230 V) show up on box B and disappear again. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)
+    public static void cableSmallCurrentShownOnPartner(GameTestHelper helper) {
+        lay(helper, GameType.SURVIVAL, LENGTH);
+        BlockPos source = new BlockPos(2, 1, 6);
+        ElectricWire[] load = new ElectricWire[1];
+        helper.runAfterDelay(30, () -> {
+            PghvTestUtil.voltageSource(helper, source, 230f);
+            PghvTestUtil.wire(helper, source, 0, BOX_A, 0, 0.01f);
+            PghvTestUtil.wire(helper, source, 1, BOX_A, 1, 0.01f);
+            load[0] = PghvTestUtil.wire(helper, BOX_B, 0, BOX_B, 1, 880f);
+        });
+        helper.runAfterDelay(80, () -> {
+            double actual = Math.abs(wires(helper.getBlockEntity(BOX_A))[0].current());
+            PghvTestUtil.assertNear(helper, actual, 230 / 880.0, 0.02, "current in core 0");
+            assertShown(helper, BOX_A, actual);
+            assertShown(helper, BOX_B, actual);
+            load[0].remove();
+        });
+        helper.runAfterDelay(110, () -> {
+            assertShown(helper, BOX_A, 0);
+            assertShown(helper, BOX_B, 0);
+            helper.succeed();
+        });
+    }
+
+    private static void assertShown(GameTestHelper helper, BlockPos pos, double amps) {
+        float shown = ((float[]) field(helper.getBlockEntity(pos), "currents"))[0];
+        helper.assertTrue(Math.abs(shown - amps) <= 0.05, "box " + pos + " shows " + shown + " A instead of " + amps + " A");
     }
 
     // ---- unload / reload ----

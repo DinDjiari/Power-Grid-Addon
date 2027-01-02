@@ -41,7 +41,10 @@ Build im Sandbox NICHT möglich (Maven gesperrt) – nur statisch prüfen, API i
   - up: Steigleitung x 5.5..10.5, y 4..16, z 5.5..10.5 (die Zelle darüber hat ihr Mittelstück bei y 0..4 → durchgehend)
   - down: keine eigene Geometrie nötig (darf leer sein).
 - Shape (Kollision): nur so hoch wie Geometrie, begehbar (Spieler soll drüberlaufen; ggf. Kollision leer, Outline = Geometrie).
-- Textur: schwarzes/dunkelgraues Gummikabel, 1 Texel pro Modellpixel (Minecraft-Auflösung), leichte Längsrillen, dezente Kupfer-Markierung erlaubt.
+- Aussehen (seit 2027-01): rundes Kabel als OBJ-Netz aus `tools/textures/make_cable_3d.py`, glatter dunkler Gummimantel in den
+  Tönen der Power-Grid-Kabel. Der Blockstate wählt je Verbindung ein eigenes Teil: `straight_*`, `bend_*` (weicher Bogen),
+  `end_*` (Schnittfläche mit Adern), ab drei Verbindungen `joint` + `arm_*`. Gerade Stücke tragen eine Schelle.
+  Die Arm-Geometrie oben gilt weiter für die Hitbox.
 - Abbauen eines Segments = Kabel durchtrennen (ganze Verbindung entfernen, Items droppen).
 
 ## Verlegelogik (Code)
@@ -59,8 +62,8 @@ Build im Sandbox NICHT möglich (Maven gesperrt) – nur statisch prüfen, API i
 - Tooltips (Items): Adern-Liste, Ω/Block je Ader, Max. A.
 
 ## Item-Modelle (Asset-Worker)
-- bare_cable: layered item: layer0 = gemeinsame Basis (Endkappen/Bindungen), layer1..3 = drei verdrillte Adern-Stränge in Graustufen (werden per ItemColor tintindex 1..3 eingefärbt).
-- underground_cable: layer0 = schwarzer Kabelring/Rolle, layer1..3 = drei kleine Aderenden (getintet).
+- bare_cable, underground_cable: 3D-Netze (`models/item/cable/*.obj`, NeoForge-Lader `neoforge:obj`). Drei Adern mit
+  `neoforge_TintIndex` 1..3, Farbe wie bisher per ItemColor. Erdkabel: S-Form, Ende abgesetzt in Mantel, Stahldrähte, Adern.
 - cable_box: Block-Item (parent Blockmodell).
 - Alle Texturen 16×16 Item-Stil bzw. Block 1 Texel/Modellpixel. Kupfer-Gehäuse im Create-Stil (Kupfer-Ramp wie Create copper casing, aber eigene Pixel).
 

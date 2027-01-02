@@ -42,6 +42,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import com.dindjiari.pghv.util.OvervoltageGuard;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -114,6 +115,8 @@ import java.util.List;
 public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHaveGoggleInformation, IAirCurrentSource {
     // ---- electrical ----
     public static final float RATED_VOLTAGE = 240.0f;
+    /** Explodes above twice the rated voltage (Discord request). */
+    public static final double OVERVOLTAGE_LIMIT = 2.0 * RATED_VOLTAGE;
     public static final float RATED_POWER = 300.0f;
     public static final double R0 = (double) RATED_VOLTAGE * RATED_VOLTAGE / RATED_POWER;
     public static final double R_OFF = 1.0e9;
@@ -189,6 +192,10 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
     private float fanSmooth;
     private int coolingTimer;
     private float lastTarget;
+    /** Ticks in a row without an electrical network; from NO_NETWORK_LIMIT on the fan counts as not connected. */
+    private int noNetworkTicks;
+    /** Grace time: wires are entities and load after the fan, Power Grid also pauses circuits of inactive chunks. */
+    private static final int NO_NETWORK_LIMIT = 40;
 
     // Synchronised (0..FAN_MAX_STEPS)
     private int fanSteps;
@@ -356,6 +363,17 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
         sendData();
     }
 
+    /** Overvoltage: all four parts are destroyed without drop, then the fan explodes. */
+    private void blowUp(ServerLevel server) {
+        BlockState state = getBlockState();
+        BlockPos main = worldPosition;
+        Direction facing = state.getValue(HvCoolingFanBlock.FACING);
+        // Main part first: removing another part first would drop the fan item (onRemove).
+        for (int part = 0; part < 4; ++part)
+            server.removeBlock(HvCoolingFanBlock.cellOf(main, facing, part), false);
+        OvervoltageGuard.explode(server, main, 2.0f);
+    }
+
     /** Measured voltage between two terminals of this fan (V), 0 if not available. */
     public double getTerminalVoltage(int plus, int minus) {
         if (electricBehaviour == null)
@@ -433,7 +451,14 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
         tickAir();
     }
 
+    private final OvervoltageGuard overvoltage = new OvervoltageGuard();
+
     private void tickServer() {
+        if (level instanceof ServerLevel server
+                && overvoltage.tick(server, worldPosition, getTerminalVoltage(0, 1), OVERVOLTAGE_LIMIT)) {
+            blowUp(server);
+            return;
+        }
         int wanted;
         if (isBrass()) {
             // Automatic: re-evaluate at most every REGULATE_INTERVAL ticks, output in 5 % steps.
@@ -455,6 +480,12 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
         }
 
         float target = lastTarget;
+        if (fanWire != null && fanWire.getNetwork() != null)
+            noNetworkTicks = 0;
+        else if (noNetworkTicks < NO_NETWORK_LIMIT)
+            ++noNetworkTicks;
+        else
+            target = lastTarget = 0.0f; // nothing connected: never converges, would keep the saved speed forever
         if (fanWire != null && fanWire.isConverged()) {
             double p = Math.abs(fanWire.power());
             target = Double.isFinite(p) ? (float) Math.sqrt(p / RATED_POWER) : 0.0f;
@@ -605,6 +636,11 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
             for (PartAirSource part : partSources)
                 part.current.rebuild();
         }
+    }
+
+    /** Air current of a secondary cell (part 1..3). */
+    AirCurrent getPartAirCurrent(int part) {
+        return part == 0 ? airCurrent : partSources[part - 1].current;
     }
 
     /** Air current source for one of the three secondary cells; everything but the position comes from the main BE. */
@@ -772,6 +808,8 @@ public class HvCoolingFanBlockEntity extends ElectricBlockEntity implements IHav
         tooltip.add(Component.literal("     ")
                 .append(Component.literal(Math.round(voltage) + " V, " + Math.round(power) + " W")
                         .withStyle(ChatFormatting.AQUA)));
+        tooltip.add(Component.literal("     ").append(Component.translatable("pghv.goggles.max_voltage",
+                String.valueOf(Math.round(OVERVOLTAGE_LIMIT))).withStyle(ChatFormatting.DARK_GRAY)));
 
         if (isBrass()) {
             float hottest = getHottestTransformerTemperature();

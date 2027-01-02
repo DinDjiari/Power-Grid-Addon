@@ -38,11 +38,16 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
+import java.util.function.Consumer;
+import org.patryk3211.powergrid.electricity.wire.BlockWireEndpoint;
 
 /**
  * House installation: house connection box (main switch) -> in-wall -> distribution board (fuses, RCD, main switch,
@@ -225,6 +230,133 @@ public class HouseInstallationTests {
             helper.assertTrue(c.energyWh() > expected * 0.6 && c.energyWh() < expected * 1.3,
                     "energy about " + expected + " Wh, is " + c.energyWh());
             helper.assertTrue(c.monthWh() > 0, "month counter runs");
+            helper.succeed();
+        });
+    }
+
+    private static double volts(GameTestHelper helper, BlockPos pos, int a, int b) {
+        var na = new BlockWireEndpoint(helper.absolutePos(pos), a).getNode(helper.getLevel());
+        var nb = new BlockWireEndpoint(helper.absolutePos(pos), b).getNode(helper.getLevel());
+        return Math.abs(na.getVoltage() - nb.getVoltage());
+    }
+
+    /** Right block of the board replaced at once: the bus from the (unchanged) controller reconnects. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 120)
+    public static void boardBusReconnectsToReplacedBlock(GameTestHelper helper) {
+        BlockPos right = BOARD.west();
+        wall(helper);
+        PghvTestUtil.voltageSource(helper, SOURCE, 230f);
+        device(helper, BOARD, PghvBlocks.DISTRIBUTION_BOARD.get());
+        device(helper, right, PghvBlocks.DISTRIBUTION_BOARD.get());
+        helper.runAfterDelay(3, () -> {
+            PghvTestUtil.wire(helper, SOURCE, 0, BOARD, 0, 0.01f);
+            PghvTestUtil.wire(helper, SOURCE, 1, BOARD, 1, 0.01f);
+        });
+        helper.runAfterDelay(31, () -> {
+            helper.assertTrue(volts(helper, right, 2, 3) > 200, "230 V in the right block, is " + volts(helper, right, 2, 3));
+            helper.destroyBlock(right);
+            device(helper, right, PghvBlocks.DISTRIBUTION_BOARD.get());
+        });
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(volts(helper, right, 2, 3) > 200, "230 V in the replaced block, is " + volts(helper, right, 2, 3));
+            helper.succeed();
+        });
+    }
+
+    /** The meter reading moves with the controller: board extended upwards, extension and old controller removed. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 200)
+    public static void meterKeepsReadingWhenControllerChanges(GameTestHelper helper) {
+        install(helper, true, 100);
+        helper.runAfterDelay(10, () -> board(helper, BOARD_LOW).insert(0, BoardModule.METER, null, new ItemStack(BoardModule.METER.item())));
+        helper.runAfterDelay(110, () -> {
+            double wh = board(helper, BOARD).energyWh(), month = board(helper, BOARD).monthWh();
+            helper.assertTrue(wh > 0.3 && month > 0.3, "meter has counted, is " + wh);
+            BlockPos above = BOARD.above();
+            device(helper, above, PghvBlocks.DISTRIBUTION_BOARD.get());
+            helper.assertTrue(board(helper, above).isController(), "new top block controls");
+            assertReading(helper, wh, month, "after adding a block above");
+            helper.destroyBlock(above);
+            helper.assertTrue(board(helper, BOARD).isController(), "old top block controls again");
+            assertReading(helper, wh, month, "after removing it again");
+            helper.destroyBlock(BOARD);
+            helper.assertTrue(board(helper, BOARD_LOW).isController(), "last block controls");
+            assertReading(helper, wh, month, "after removing the first controller");
+        });
+        helper.runAfterDelay(115, () -> {
+            helper.assertTrue(board(helper, BOARD_LOW).monthWh() > 0.3, "month reading kept while ticking");
+            helper.succeed();
+        });
+    }
+
+    private static void assertReading(GameTestHelper helper, double wh, double month, String when) {
+        DistributionBoardBlockEntity c = board(helper, BOARD_LOW).controllerBe();
+        helper.assertTrue(c != null, "controller " + when);
+        PghvTestUtil.assertNear(helper, c.energyWh(), wh, 1e-6, "Wh " + when);
+        PghvTestUtil.assertNear(helper, c.monthWh(), month, 1e-6, "month Wh " + when);
+    }
+
+    /** Runs action once after Power Grid's solver (level tick start) and before the block entities tick, like a Deployer. */
+    private static void beforeBlockEntitiesTick(GameTestHelper helper, Runnable action) {
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LevelTickEvent.Pre.class, new Consumer<>() {
+            @Override
+            public void accept(LevelTickEvent.Pre event) {
+                if (event.getLevel() != helper.getLevel())
+                    return;
+                NeoForge.EVENT_BUS.unregister(this);
+                action.run();
+            }
+        });
+    }
+
+    /** Fuse put in during the tick (Deployer): the old voltage across the open contact is no current, 2.3 A < 16 A. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 150)
+    public static void fuseHoldsWhenInsertedDuringTick(GameTestHelper helper) {
+        install(helper, false, 100);
+        helper.runAfterDelay(40, () -> board(helper, BOARD).remove(0, null));
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(loadVoltage(helper) < 1, "no fuse: no voltage, is " + loadVoltage(helper));
+            beforeBlockEntitiesTick(helper, () ->
+                    board(helper, BOARD).insert(0, BoardModule.FUSE, null, new ItemStack(BoardModule.FUSE.item())));
+        });
+        helper.runAfterDelay(80, () -> {
+            helper.assertValueEqual(board(helper, BOARD).state(0), 1, "fuse state");
+            helper.assertTrue(loadVoltage(helper) > 200, "230 V at the load, is " + loadVoltage(helper));
+            helper.succeed();
+        });
+    }
+
+    /** RCD switched on during the tick (Deployer): does not trip, the meter does not jump. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 150)
+    public static void rcdHoldsWhenSwitchedDuringTick(GameTestHelper helper) {
+        install(helper, false, 100);
+        double[] before = new double[1];
+        helper.runAfterDelay(10, () -> board(helper, BOARD).insert(1, BoardModule.RCD, null, new ItemStack(BoardModule.RCD.item())));
+        helper.runAfterDelay(40, () -> {
+            before[0] = board(helper, BOARD).energyWh();
+            beforeBlockEntitiesTick(helper, () -> board(helper, BOARD).toggleLever(1));
+        });
+        helper.runAfterDelay(60, () -> {
+            helper.assertValueEqual(board(helper, BOARD).state(1), 1, "RCD state");
+            double wh = board(helper, BOARD).energyWh() - before[0];
+            helper.assertTrue(wh > 0 && wh < 0.3, "about 0.15 Wh in 20 ticks, is " + wh); // 529 W
+            helper.succeed();
+        });
+    }
+
+    /** Lower block set after the upper one without a player (/setblock): both share the bus. */
+    @GameTest(template = PghvTestUtil.TEMPLATE, timeoutTicks = 100)
+    public static void boardBusWorksAfterSetblock(GameTestHelper helper) {
+        wall(helper);
+        PghvTestUtil.voltageSource(helper, SOURCE, 230f);
+        device(helper, BOARD, PghvBlocks.DISTRIBUTION_BOARD.get());
+        device(helper, BOARD_LOW, PghvBlocks.DISTRIBUTION_BOARD.get());
+        helper.runAfterDelay(3, () -> {
+            PghvTestUtil.wire(helper, SOURCE, 0, BOARD, 0, 0.01f);
+            PghvTestUtil.wire(helper, SOURCE, 1, BOARD, 1, 0.01f);
+        });
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(volts(helper, BOARD, 2, 3) > 200, "230 V in the upper block, is " + volts(helper, BOARD, 2, 3));
+            helper.assertTrue(volts(helper, BOARD_LOW, 2, 3) > 200, "230 V in the lower block, is " + volts(helper, BOARD_LOW, 2, 3));
             helper.succeed();
         });
     }
